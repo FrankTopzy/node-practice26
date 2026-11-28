@@ -11,7 +11,7 @@ CREATE TABLE tasks (
 	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-
+ALTER USER postgres WITH PASSWORD 'YourNewStrongPassword'; //to change posgres password
 
 CREATE TABLE tasks (
     id SERIAL PRIMARY KEY,
