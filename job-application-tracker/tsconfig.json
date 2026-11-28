@@ -1,0 +1,13 @@
+//It tells TypeScript to include Node.js definitions
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["prisma7.config.ts", "prisma/**/*.ts"]
+}
