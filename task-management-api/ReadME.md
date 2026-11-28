@@ -15,7 +15,7 @@ npm i -D prisma@7
 npm install @prisma/client@7 @prisma/adapter-pg
 
 //Initialize Prisma
-npx prisma init --datasource-provider postgresql --output ../generated/prisma
+npx prisma init --datasource-provider postgresql --output ../generated/prisma || npx prisma init --datasource-provider postgresql
 
 then
 
@@ -26,6 +26,9 @@ Get-ChildItem prisma
 Get-Content prisma7.config.ts
 
 Get-Content prisma/schema.prisma
+
+
+npm list prisma @prisma/client @prisma/adapter-pg pg
 
 
 Select-String -Path prisma/migrations/0_init/migration.sql -Pattern 'email'
@@ -43,10 +46,11 @@ datasource: {
 //Introspect your database
 npx prisma db pull
 
+
 //Generate Prisma Client
 npx prisma generate
 
-
+npx prisma validate //run this when you update the schema
 
 
 
@@ -56,10 +60,14 @@ npx prisma db pull	Reads the existing database and updates your Prisma schema.
 
 
 npx prisma migrate dev	//Creates and applies newmigrations during development.
+
 New-Item -ItemType Directory -Path prisma/migrations //to creade a new path or folder
 New-Item -ItemType Directory -Path prisma/migrations/0_init //The 0_ prefix ensures this baseline comes before future migrations in Prisma's migration order.
+
 npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script --output prisma/migrations/0_init/migration.sql
+
 npx prisma migrate resolve --applied 0_init
+
 npx prisma migrate status
 npx prisma migrate dev --create-only --name add-user-password
 npx prisma migrate dev --name add_task_priority
@@ -74,3 +82,13 @@ npx prisma migrate deploy	Applies existing migrations in production.
 
 //generate a strong random secret key instead of inventing one.
 node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(64).toString('hex'))"
+
+
+
+
+Command	Purpose
+npx prisma validate	Checks whether your schema is valid
+npx prisma generate	Generates Prisma Client from your schema
+npx prisma migrate dev	Creates and applies database migrations
+npx prisma db push	Synchronizes schema changes directly to the database without migration history
+npx prisma studio	Opens a visual interface for viewing and managing database records
