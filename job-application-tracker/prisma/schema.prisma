@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ApplicationStatus {
+  WISHLIST
+  APPLIED
+  ASSESSMENT
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+enum ActivitySource {
+  MANUAL
+  EMAIL_INTEGRATION
+  SYSTEM
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  applications Application[]
+}
+
+model Application {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  company   String
+  jobTitle  String
+  jobUrl    String?
+  location  String?
+  status    ApplicationStatus @default(WISHLIST)
+  appliedAt DateTime?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  activities ApplicationActivity[]
+  interviews Interview[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, status, createdAt])
+}
+
+model ApplicationActivity {
+  id             String          @id @default(uuid()) @db.Uuid
+  applicationId  String          @db.Uuid
+  previousStatus ApplicationStatus?
+  newStatus      ApplicationStatus?
+  source         ActivitySource  @default(MANUAL)
+  description    String?
+  createdAt      DateTime        @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+}
+
+model Interview {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  stage         String
+  scheduledAt   DateTime
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, scheduledAt])
+}
