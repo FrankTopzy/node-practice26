@@ -281,7 +281,7 @@ export const refreshAccessToken = async (req, res, next) => {
       { expiresIn: "15m" }
     );
 
-    // Replace old cookie with new refresh token
+      
     res.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
