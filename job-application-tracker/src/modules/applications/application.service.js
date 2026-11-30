@@ -48,6 +48,10 @@ export const getApplicationById = async (userId, applicationId) => {
     }
   })
 
+  if (!application) {
+    throw new AppError("Application not found.", 404);
+  }
+
   return application;
 }
 
