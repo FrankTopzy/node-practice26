@@ -56,17 +56,18 @@ model RefreshToken {
 }
 
 model Application {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @db.Uuid
-  company   String
-  jobTitle  String
-  jobUrl    String?
-  location  String?
-  status    ApplicationStatus @default(WISHLIST)
-  appliedAt DateTime?
-  notes     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @db.Uuid
+  company         String
+  jobTitle        String
+  jobUrl          String?
+  jobDescription  String?
+  location        String?
+  status          ApplicationStatus @default(WISHLIST)
+  appliedAt       DateTime?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   activities ApplicationActivity[]
   interviews Interview[]
