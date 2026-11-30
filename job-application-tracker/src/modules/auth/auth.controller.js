@@ -1,7 +1,8 @@
 import { env } from "../../config/env.js";
-import { registerUser, loginUser } from "./auth.service.js";
+import { registerUser, loginUser, logoutuser } from "./auth.service.js";
 import { refreshUserToken } from "./auth.service.js";
 import AppError from "../../utils/app-error.js";
+import { generateCsrfToken } from "../../utils/csrf.js";
 
 export const register = async (req, res, next) => {
   try {
@@ -54,7 +55,7 @@ export const refresh = async (req, res, next) => {
 
     res.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
-      secure: env.NODE_ENV = "production",
+      secure: env.NODE_ENV === "production",
       sameSite: 'strict',
       maxAge: 7 * 24 * 60 * 60 * 1000
     })
@@ -63,6 +64,45 @@ export const refresh = async (req, res, next) => {
       message: "Token refreshed successfully.",
       accessToken,
     });
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const logout = async (req, res, next) => {
+  try {
+    const { refreshToken } = req.cookies;
+
+    await logoutuser(refreshToken);
+
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: env.NODE_ENV === "production",
+    })
+
+    return res.status(200).json({
+      message: "Logged out successfully.",
+    });
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const getCsrfToken = (req, res, next) => {
+  try {
+    const { token, signedToken } = generateCsrfToken();
+
+    res.cookie("csrfToken", signedToken, {
+      httpOnly: false,
+      secure: env.NODE_ENV === "production",
+      sameSite: 'strict',
+      maxAge: 15 * 60 * 1000,
+    });
+
+    return res.status(200).json({
+      csrfToken: token,
+    })
   } catch (error) {
     next(error)
   }
