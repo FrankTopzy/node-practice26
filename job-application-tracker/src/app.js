@@ -5,7 +5,8 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import authRoutes from "./modules/auth/auth.routes.js";
 import { errorHandler } from "./middlewares/error-handler.js";
-import authenticate from "./middlewares/authenticate.js";
+//import authenticate from "./middlewares/authenticate.js";
+import applicationRoutes from "./modules/applications/application.routes.js"
 
 
 const app = express();
@@ -29,9 +30,11 @@ app.use(cookieParser());
 // API routes
 app.use('/api/v1/auth', authRoutes);
 
+app.use('/api/v1/applications', applicationRoutes)
+
 
 // Test route
-app.get("/", (req, res) => {
+/*app.get("/", (req, res) => {
   res.status(200).json({
     message: "Job Application Tracker API is running!",
   })
@@ -42,7 +45,7 @@ app.get("/api/v1/test/protected", authenticate, (req, res) => {
     message: "You accessed a protected route successfully.",
     user: req.user,
   });
-});
+});*/
 
 app.use(errorHandler);
 
