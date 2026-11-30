@@ -95,6 +95,10 @@ export const loginUser = async (credentials) => {
 };
 
 export const refreshUserToken = async (refreshToken) => {
+  if (!refreshToken) {
+    return;
+  }
+
   // Refresh-token rotation logic will go here.
   const tokenHash = hashRefreshToken(refreshToken);
 
@@ -165,3 +169,21 @@ export const refreshUserToken = async (refreshToken) => {
 
   return { newRefreshToken, accessToken }
 };
+
+export const logoutuser = async (refreshToken) => {
+  if (!refreshToken) {
+    return;
+  }
+
+  const tokenHash = hashRefreshToken(refreshToken);
+
+  await prisma.refreshToken.updateMany({
+    where: {
+      tokenHash,
+      revoked: false,
+    },
+    data: {
+      revoked: true,
+    }
+  })
+}
