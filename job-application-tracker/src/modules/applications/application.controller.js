@@ -1,4 +1,4 @@
-import { createApplication, getApplicationById, getUserApplications, updateApplication } from "./application.service.js";
+import { createApplication, deleteApplication, getApplicationById, getUserApplications, updateApplication } from "./application.service.js";
 
 
 
@@ -34,12 +34,6 @@ export const getApplicationByIdController = async (req, res, next) => {
   try {
     const application = await getApplicationById(req.user.id, req.params.applicationId);
 
-    if(!application) {
-      return res.status(404).json({
-        message: "Application not found.",
-      });
-    }
-
     res.status(200).json({
       message: "Application retrieved successfully.",
       application,
@@ -67,5 +61,11 @@ export const updateApplicationController = async (req, res, next) => {
 }
 
 export const deleteApplicationController = async (req, res, next) => {
-  
+  try {
+    await deleteApplication(req.user.id, req.params.applicationId)
+
+    res.status(204).end();
+  } catch(error) {
+    next(error)
+  }
 }
