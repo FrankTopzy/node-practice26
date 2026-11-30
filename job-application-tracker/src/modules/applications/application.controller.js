@@ -1,0 +1,71 @@
+import { createApplication, getApplicationById, getUserApplications, updateApplication } from "./application.service.js";
+
+
+
+export const createApplicationController = async (req, res, next) => {
+  try {
+
+    const application = await createApplication(req.user.id, req.body);
+
+    res.status(201).json({
+      message: "Application created successfully.",
+      application,
+    });
+  } catch(error) {
+    next(error);
+  }
+}
+
+export const getUserApplicationsController  = async (req, res, next) => {
+  try {
+    const applications  = await getUserApplications(req.user.id)
+
+    res.status(200).json({
+      message: "Applications retrieved successfully.",
+      count: applications .length,
+      applications ,
+    });
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const getApplicationByIdController = async (req, res, next) => {
+  try {
+    const application = await getApplicationById(req.user.id, req.params.applicationId);
+
+    if(!application) {
+      return res.status(404).json({
+        message: "Application not found.",
+      });
+    }
+
+    res.status(200).json({
+      message: "Application retrieved successfully.",
+      application,
+    });
+  } catch(error) {
+    next(error)
+  }
+}
+
+export const updateApplicationController = async (req, res, next) => {
+  try{
+    const application = await updateApplication(
+      req.user.id,
+      req.params.applicationId,
+      req.body
+    )
+
+    res.status(200).json({
+      message: "Application updated successfully.",
+      application,
+    });
+  } catch(error) {
+    next(error);
+  }
+}
+
+export const deleteApplicationController = async (req, res, next) => {
+  
+}
