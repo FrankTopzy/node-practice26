@@ -116,6 +116,8 @@ export const refreshUserToken = async (refreshToken) => {
     },
     select: {
       id: true,
+      name: true,
+      email: true,
     },
   })
 
@@ -167,7 +169,7 @@ export const refreshUserToken = async (refreshToken) => {
   // Generate new access token
   const accessToken = generateAccessToken(foundUser);
 
-  return { newRefreshToken, accessToken }
+  return { newRefreshToken, accessToken, user: foundUser, }
 };
 
 export const logoutuser = async (refreshToken) => {
