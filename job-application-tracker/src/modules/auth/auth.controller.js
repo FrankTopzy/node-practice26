@@ -51,7 +51,7 @@ export const refresh = async (req, res, next) => {
       throw new AppError("Refresh token required.", 401);
     }
 
-    const { newRefreshToken, accessToken, } = await refreshUserToken(refreshToken);
+    const { newRefreshToken, accessToken, user } = await refreshUserToken(refreshToken);
 
     res.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
@@ -63,6 +63,7 @@ export const refresh = async (req, res, next) => {
     return res.status(200).json({
       message: "Token refreshed successfully.",
       accessToken,
+      user,
     });
   } catch (error) {
     next(error)
