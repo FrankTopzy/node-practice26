@@ -31,3 +31,19 @@ export const refreshSession = async (): Promise<RefreshResponse> => {
 
   return response.data;
 };
+
+export const logoutUser = async (): Promise<void> => {
+  const csrfResponse = await api.get<{ csrfToken: string }>(
+    "/auth/csrf-token"
+  );
+
+  await api.post(
+    "/auth/logout",
+    {},
+    {
+      headers: {
+        "X-CSRF-Token": csrfResponse.data.csrfToken,
+      },
+    }
+  );
+};
