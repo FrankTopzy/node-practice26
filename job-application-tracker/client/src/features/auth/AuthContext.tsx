@@ -1,11 +1,14 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode, useEffect, useRef, } from "react";
 import type { User } from "./auth.types";
+import { refreshSession, logoutUser } from "./auth.service";
 
 interface AuthContextType {
   user: User | null;
   accessToken: string | null;
+  isInitializing: boolean;
   setAuth: (user: User, accessToken: string) => void;
   clearAuth: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -13,6 +16,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isInitializing, setIsInitializing] = useState<boolean>(true);
+
+  const hasInitialized = useRef(false);
 
   const setAuth = (user: User, accessToken: string) => {
     setUser(user);
@@ -24,9 +30,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setAccessToken(null);
   };
 
+  const logout = async () => {
+    try {
+      await logoutUser();
+    } finally {
+      clearAuth();
+    }
+  };
+
+  useEffect(() => {
+    if (hasInitialized.current) return;
+
+    hasInitialized.current = true;
+
+    const initializeAuth = async () => {
+      try {
+        const data = await refreshSession();
+
+        setAuth(data.user, data.accessToken);
+      } catch (error) {
+        clearAuth();
+      } finally {
+        setIsInitializing(false);
+      }
+    };
+
+    initializeAuth();
+  }, []);
+
   return (
     <AuthContext.Provider
-      value={{ user, accessToken, setAuth, clearAuth }}
+      value={{ user, accessToken, isInitializing, logout, setAuth, clearAuth }}
     >
       {children}
     </AuthContext.Provider>
