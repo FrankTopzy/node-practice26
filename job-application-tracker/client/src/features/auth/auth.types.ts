@@ -10,8 +10,24 @@ export interface LoginResponse {
   accessToken: string;
 }
 
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
 export interface RefreshResponse {
   message: string;
   user: User;
   accessToken: string;
+}
+
+export interface RegisterCredentials {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface RegisterResponse {
+  message: string;
+  user: User;
 }
