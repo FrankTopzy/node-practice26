@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode, useEffect, useRef, } from "react";
 import type { User } from "./auth.types";
 import { refreshSession, logoutUser } from "./auth.service";
+import { setAccessToken as setAccessTokenInAxios } from "../../lib/axios";
 
 interface AuthContextType {
   user: User | null;
@@ -23,11 +24,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const setAuth = (user: User, accessToken: string) => {
     setUser(user);
     setAccessToken(accessToken);
+    setAccessTokenInAxios(accessToken)
   };
 
   const clearAuth = () => {
     setUser(null);
     setAccessToken(null);
+    setAccessTokenInAxios(null);
   };
 
   const logout = async () => {
@@ -48,7 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const data = await refreshSession();
 
         setAuth(data.user, data.accessToken);
-      } catch (error) {
+      } catch {
         clearAuth();
       } finally {
         setIsInitializing(false);
