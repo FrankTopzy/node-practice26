@@ -1,4 +1,4 @@
-import prisma from "../../lib/prisma.js";
+import { prisma } from "../../lib/prisma.js";
 
 const APPLICATION_STATUSES = [ "WISHLIST", "APPLIED", "ASSESSMENT", "INTERVIEW", "OFFER", "REJECTED", "WITHDRAWN",
 ]
@@ -16,9 +16,9 @@ export const getDashboardStats = async (userId) => {
     prisma.application.count({
       where: { userId },
     }),
-
+    
     prisma.application.groupBy({
-      by: ["ststus"],
+      by: ["status"],
       where: { userId },
       _count: {
         _all: true,
@@ -35,7 +35,7 @@ export const getDashboardStats = async (userId) => {
 
     prisma.interview.count({
       where: {
-        scheduleAt: {
+        scheduledAt: {
           gt: now,
         },
         application: {
