@@ -6,7 +6,8 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./modules/auth/auth.routes.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 //import authenticate from "./middlewares/authenticate.js";
-import applicationRoutes from "./modules/applications/application.routes.js"
+import applicationRoutes from "./modules/applications/application.routes.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 
 
 const app = express();
@@ -31,6 +32,8 @@ app.use(cookieParser());
 app.use('/api/v1/auth', authRoutes);
 
 app.use('/api/v1/applications', applicationRoutes)
+
+app.use('/api/v1/dashboard', dashboardRoutes)
 
 
 // Test route
