@@ -23,7 +23,10 @@ export const createApplicationSchema = z.object({
 
   status: applicationStatus.optional(),
 
-  appliedAt: z.coerce.date().optional(),
+  appliedAt: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.coerce.date().nullable().optional()
+  ),
 
   notes: z.string().trim().max(5000).optional(),
 })
