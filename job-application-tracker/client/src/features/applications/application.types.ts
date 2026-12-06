@@ -21,3 +21,20 @@ export interface Application {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface ApplicationsResponse {
+  message: string;
+  count: number;
+  applications: Application[];
+}
+
+export interface CreateApplicationData {
+  company: string;
+  jobTitle: string;
+  jobUrl?: string;
+  jobDescription?: string;
+  location?: string;
+  status?: ApplicationStatus;
+  appliedAt?: string | null;
+  notes?: string;
+}
