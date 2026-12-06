@@ -1,15 +1,19 @@
 import api from "../../lib/axios";
-import type { LoginResponse, RefreshResponse } from "./auth.types";
+import type { LoginCredentials, LoginResponse, RefreshResponse, RegisterCredentials, RegisterResponse } from "./auth.types";
 
-
-interface LoginCredentials {
-  email: string;
-  password: string;
-}
 
 export const loginUser = async (credentials: LoginCredentials): Promise<LoginResponse> => {
   const response = await api.post<LoginResponse>(
     "/auth/login",
+    credentials
+  );
+
+  return response.data;
+};
+
+export const registerUser = async ( credentials: RegisterCredentials ): Promise<RegisterResponse> => {
+  const response = await api.post<RegisterResponse>(
+    "/auth/register",
     credentials
   );
 
