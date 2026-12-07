@@ -92,3 +92,19 @@ npx prisma generate	Generates Prisma Client from your schema
 npx prisma migrate dev	Creates and applies database migrations
 npx prisma db push	Synchronizes schema changes directly to the database without migration history
 npx prisma studio	Opens a visual interface for viewing and managing database records
+
+
+//ACCESS POSGRES FROM TERMINAL
+psql -U postgres
+
+
+//TESTING
+npm install -D vitest supertest
+
+
+
+npm install -D dotenv-cli
+
+
+
+npx dotenv -e .env.test -- npx prisma migrate deploy //FOR MIGRATION
