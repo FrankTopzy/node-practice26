@@ -230,7 +230,177 @@ describe("Application API", () => {
     });
 
 
-    
+    //Successfully delete an application
+    it("should delete an application belonging to the authenticated user", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const application = await prisma.application.create({
+        data: {
+          company: "Google",
+          jobTitle: "Frontend Developer",
+          userId: testUser.id,
+        },
+      });
+
+      const response = await request(app)
+        .delete(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`);
+
+      expect(response.status).toBe(204);
+      expect(response.text).toBe("");
+
+      const deletedApplication = await prisma.application.findUnique({
+        where: { id: application.id },
+      });
+
+      expect(deletedApplication).toBeNull();
+    });
+
+
+    //Prevent users from deleting another user's application
+    it("should not allow a user to delete another user's application", async () => {
+      const accessToken = generateAccessToken(testUser);
+      const anotherUser = await createTestUser();
+
+      const application = await prisma.application.create({
+        data: {
+          company: "Amazon",
+          jobTitle: "Backend Developer",
+          userId: anotherUser.id,
+        },
+      });
+
+      const response = await request(app)
+        .delete(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`);
+
+      expect(response.status).toBe(404);
+      expect(response.body.message).toBe("Application not found.");
+
+      // Confirm the application still exists.
+      const existingApplication = await prisma.application.findUnique({
+        where: { id: application.id },
+      });
+
+      expect(existingApplication).not.toBeNull();
+
+      await prisma.user.delete({
+        where: { id: anotherUser.id },
+      });
+    });
+
+    //Return 404 when deleting a nonexistent application
+    it("should return 404 when deleting a nonexistent application", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const response = await request(app)
+        .delete("/api/v1/applications/00000000-0000-4000-8000-000000000000")
+        .set("Authorization", `Bearer ${accessToken}`);
+
+      expect(response.status).toBe(404);
+      expect(response.body.message).toBe("Application not found.");
+    });
+
+
+    //Record an activity when application status changes
+    it("should create an activity when application status changes", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const application = await prisma.application.create({
+        data: {
+          company: "Google",
+          jobTitle: "Frontend Developer",
+          userId: testUser.id,
+          status: "WISHLIST",
+        },
+      });
+
+      const response = await request(app)
+        .patch(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`)
+        .send({
+          status: "APPLIED",
+        });
+
+      expect(response.status).toBe(200);
+
+      const activities = await prisma.applicationActivity.findMany({
+        where: {
+          applicationId: application.id,
+        },
+      });
+
+      expect(activities).toHaveLength(1);
+      expect(activities[0]).toMatchObject({
+        previousStatus: "WISHLIST",
+        newStatus: "APPLIED",
+        source: "MANUAL",
+        description: "Application status updated",
+      });
+    });
+
+    //Do not create an activity when updating other fields
+    it("should not create an activity when non-status fields are updated", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const application = await prisma.application.create({
+        data: {
+          company: "Microsoft",
+          jobTitle: "Backend Developer",
+          userId: testUser.id,
+          status: "WISHLIST",
+        },
+      });
+
+      const response = await request(app)
+        .patch(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`)
+        .send({
+          company: "Microsoft Technologies",
+        });
+
+      expect(response.status).toBe(200);
+
+      const activities = await prisma.applicationActivity.findMany({
+        where: {
+          applicationId: application.id,
+        },
+      });
+
+      expect(activities).toHaveLength(0);
+    });
+
+
+    //Do not create an activity when the status remains unchanged
+    it("should not create an activity when application status remains unchanged", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const application = await prisma.application.create({
+        data: {
+          company: "Amazon",
+          jobTitle: "Software Engineer",
+          userId: testUser.id,
+          status: "APPLIED",
+        },
+      });
+
+      const response = await request(app)
+        .patch(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`)
+        .send({
+          status: "APPLIED",
+        });
+
+      expect(response.status).toBe(200);
+
+      const activities = await prisma.applicationActivity.findMany({
+        where: {
+          applicationId: application.id,
+        },
+      });
+
+      expect(activities).toHaveLength(0);
+    });
 
   });
 });
