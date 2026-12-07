@@ -1,4 +1,4 @@
-import { getDashboardStats } from "./dashboard.service";
+import { getDashboardStats } from "./dashboard.service.js";
 
 export const getDashboardStatsController = async (req, res, next) => {
   try {
