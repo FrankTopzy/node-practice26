@@ -95,5 +95,62 @@ describe("Application API", () => {
 
       expect(response.body.application.id).toBeDefined();
     });
+
+    it("should retrieve an application belonging to the authenticated user", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      // Create an application first.
+      const application = await prisma.application.create({
+        data: {
+          company: "Microsoft",
+          jobTitle: "Backend Developer",
+          userId: testUser.id,
+        },
+      });
+
+      const response = await request(app)
+        .get(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBe("Application retrieved successfully.");
+      expect(response.body.application).toMatchObject({
+        id: application.id,
+        company: "Microsoft",
+        jobTitle: "Backend Developer",
+        userId: testUser.id,
+      });
+    });
+
+    it("should not allow a user to retrieve another user's application", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      // Create another user.
+      const anotherUser = await createTestUser();
+
+      // Create an application belonging to that user.
+      const application = await prisma.application.create({
+        data: {
+          company: "Amazon",
+          jobTitle: "Software Engineer",
+          userId: anotherUser.id,
+        },
+      });
+
+      const response = await request(app)
+        .get(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`);
+
+      expect(response.status).toBe(404);
+      expect(response.body.message).toBe("Application not found.");
+
+      // Clean up the second user's data.
+      await prisma.user.delete({
+        where: { id: anotherUser.id },
+      });
+    });
+
+    
+
   });
 });
