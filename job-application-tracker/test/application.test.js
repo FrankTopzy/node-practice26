@@ -60,4 +60,40 @@ describe("Application API", () => {
       expect(response.body.count).toBe(0);
     });
   });
+
+
+  describe("Application CRUD", () => {
+    it("should create a new application for an authenticated user", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const applicationData = {
+        company: "Google",
+        jobTitle: "Frontend Developer",
+        jobDescription: "Build user interfaces using React.",
+        location: "Remote",
+      };
+
+      const response = await request(app)
+        .post("/api/v1/applications")
+        .set("Authorization", `Bearer ${accessToken}`)
+        .send(applicationData);
+
+      expect(response.status).toBe(201);
+
+      expect(response.body.message).toBe(
+        "Application created successfully."
+      );
+
+      expect(response.body.application).toMatchObject({
+        company: "Google",
+        jobTitle: "Frontend Developer",
+        jobDescription: "Build user interfaces using React.",
+        location: "Remote",
+        status: "WISHLIST",
+        userId: testUser.id,
+      });
+
+      expect(response.body.application.id).toBeDefined();
+    });
+  });
 });
