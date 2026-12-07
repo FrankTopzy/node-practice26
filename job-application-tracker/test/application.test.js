@@ -1,0 +1,63 @@
+
+import { describe, it, expect, beforeAll, afterAll, } from "vitest";
+import request from "supertest";
+import app from "../src/app.js";
+import { prisma } from "../src/lib/prisma.js";
+import { generateAccessToken } from "../src/utils/token.js";
+import { createTestUser } from "./helpers/create-test-user.js";
+
+let testUser;
+
+beforeAll(async () => {
+  testUser = await createTestUser();
+});
+
+afterAll(async () => {
+  if (testUser) {
+    await prisma.user.delete({
+      where: {
+        id: testUser.id,
+      },
+    });
+  }
+
+  await prisma.$disconnect();
+});
+
+describe("Application API", () => {
+  it("should return 404 for an unknown route", async () => {
+    const response = await request(app).get("/api/v1/unknown-route");
+
+    expect(response.status).toBe(404);
+  });
+
+  describe("Authentication", () => {
+    it("should reject requests without an access token", async () => {
+      const response = await request(app).get("/api/v1/applications");
+
+      expect(response.status).toBe(401);
+      expect(response.body.message).toBe("Authentication Required");
+    });
+
+    it("should reject requests with an invalid access token", async () => {
+      const response = await request(app)
+        .get("/api/v1/applications")
+        .set("Authorization", "Bearer invalid-token");
+
+      expect(response.status).toBe(401);
+      expect(response.body.message).toBe("Invalid or expired token.");
+    });
+
+    it("should allow authenticated users to access their applications", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const response = await request(app)
+        .get("/api/v1/applications")
+        .set("Authorization", `Bearer ${accessToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveProperty("applications");
+      expect(response.body.count).toBe(0);
+    });
+  });
+});
