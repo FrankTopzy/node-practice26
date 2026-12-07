@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "dotenv-cli": "^11.1.0",
     "nodemon": "^3.1.14",
     "prisma": "^7.10.1",
