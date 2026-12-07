@@ -150,6 +150,86 @@ describe("Application API", () => {
       });
     });
 
+    //Successfully update an application
+    it("should update an application belonging to the authenticated user", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const application = await prisma.application.create({
+        data: {
+          company: "Google",
+          jobTitle: "Frontend Developer",
+          userId: testUser.id,
+        },
+      });
+
+      const response = await request(app)
+        .patch(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`)
+        .send({
+          company: "Microsoft",
+          status: "APPLIED",
+        });
+
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBe("Application updated successfully.");
+      expect(response.body.application).toMatchObject({
+        id: application.id,
+        company: "Microsoft",
+        status: "APPLIED",
+      })
+    })    //should not allow a user to update another user's application;
+
+    //Prevent users from updating another user's application
+    it("should not allow a user to update another user's application", async () => {
+      const accessToken = generateAccessToken(testUser);
+      const anotherUser = await createTestUser();
+
+      const application = await prisma.application.create({
+        data: {
+          company: "Amazon",
+          jobTitle: "Backend Developer",
+          userId: anotherUser.id,
+        },
+      });
+
+      const response = await request(app)
+        .patch(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`)
+        .send({
+          company: "Updated Company",
+        });
+
+      expect(response.status).toBe(404);
+      expect(response.body.message).toBe("Application not found.");
+
+      await prisma.user.delete({
+        where: { id: anotherUser.id },
+      });
+    });
+
+    //Reject invalid update data
+    it("should reject invalid application update data", async () => {
+      const accessToken = generateAccessToken(testUser);
+
+      const application = await prisma.application.create({
+        data: {
+          company: "Google",
+          jobTitle: "Frontend Developer",
+          userId: testUser.id,
+        },
+      });
+
+      const response = await request(app)
+        .patch(`/api/v1/applications/${application.id}`)
+        .set("Authorization", `Bearer ${accessToken}`)
+        .send({
+          company: "A",
+        });
+
+      expect(response.status).toBe(400);
+    });
+
+
     
 
   });
