@@ -25,8 +25,15 @@ export const updateApplication = async ( applicationId: string,applicationData: 
   return response.data.application;
 };
 
-export const deleteApplication = async (
-  applicationId: string
-): Promise<void> => {
+export const deleteApplication = async ( applicationId: string ): Promise<void> => {
   await api.delete(`/applications/${applicationId}`);
+};
+
+export const getApplicationById = async ( applicationId: string ): Promise<Application> => {
+  const response = await api.get<{
+    message: string;
+    application: Application;
+  }>(`/applications/${applicationId}`);
+
+  return response.data.application;
 };
