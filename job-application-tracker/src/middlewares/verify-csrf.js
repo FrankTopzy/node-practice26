@@ -1,4 +1,4 @@
-import { verifyCsrfToken } from "../utils/csrf";
+import { verifyCsrfToken } from "../utils/csrf.js";
 
 const verifyCsrf = (req, res, next) => {
   const signedCookie = req.cookies.csrfToken;
