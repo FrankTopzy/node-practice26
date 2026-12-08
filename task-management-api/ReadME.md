@@ -108,3 +108,7 @@ npm install -D dotenv-cli
 
 
 npx dotenv -e .env.test -- npx prisma migrate deploy //FOR MIGRATION
+
+
+//COVERAGE
+npm install -D @vitest/coverage-v8@5.1.2
