@@ -5,10 +5,12 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon --exec tsx src/server.js",
+    "build": "prisma generate",
     "start": "tsx src/server.js",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:migrate:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
