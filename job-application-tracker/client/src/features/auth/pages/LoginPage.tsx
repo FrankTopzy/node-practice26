@@ -102,7 +102,7 @@ function LoginPage() {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white transition hover:bg-indigo-700"
+            className="w-full rounded-lg bg-slate-900 py-3 font-semibold text-white transition hover:bg-slate-700 disabled:opacity-50"
           >
             {isLoading ? "Signing in..." : "Sign in"}
           </button>
