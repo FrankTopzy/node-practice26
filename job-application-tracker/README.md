@@ -8,6 +8,20 @@ Job Application Tracker helps users organize their job search, maintain applicat
 
 The application provides secure authentication, user-specific application management, and dashboard statistics.
 
+## Screenshots
+
+### Login
+![Login Page](screenshots/login.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Applications
+![Applications](screenshots/application.png)
+
+### Application Form
+![Application Form](screenshots/applicationForm.png)
+
 ## Features
 
 ### Authentication and Security
