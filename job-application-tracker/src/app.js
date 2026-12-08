@@ -12,6 +12,13 @@ import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 
 const app = express();
 
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "healthy",
+    message: "Job Application Tracker API is running.",
+  });
+});
+
 app.use(helmet());
 
 app.use(
@@ -35,20 +42,11 @@ app.use('/api/v1/applications', applicationRoutes)
 
 app.use('/api/v1/dashboard', dashboardRoutes)
 
-
-// Test route
-/*app.get("/", (req, res) => {
-  res.status(200).json({
-    message: "Job Application Tracker API is running!",
-  })
-})
-
-app.get("/api/v1/test/protected", authenticate, (req, res) => {
-  res.status(200).json({
-    message: "You accessed a protected route successfully.",
-    user: req.user,
+app.use((req, res) => {
+  res.status(404).json({
+    message: `Route ${req.originalUrl} not found.`,
   });
-});*/
+});
 
 app.use(errorHandler);
 
