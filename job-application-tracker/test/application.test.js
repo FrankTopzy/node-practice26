@@ -403,4 +403,164 @@ describe("Application API", () => {
     });
 
   });
+
+  describe("Dashboard API", () => {
+    let dashboardUser;
+    let dashboardToken;
+
+    beforeAll(async () => {
+      dashboardUser = await createTestUser();
+      dashboardToken = generateAccessToken(dashboardUser);
+    });
+
+    afterAll(async () => {
+      if (dashboardUser) {
+        await prisma.user.delete({
+          where: { id: dashboardUser.id },
+        });
+      }
+    });
+
+    it("should reject requests without authentication", async () => {
+      const response = await request(app)
+        .get("/api/v1/dashboard");
+
+      expect(response.status).toBe(401);
+    });
+
+    it("should return zero statistics for a user with no applications", async () => {
+      const response = await request(app)
+        .get("/api/v1/dashboard")
+        .set("Authorization", `Bearer ${dashboardToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.stats).toMatchObject({
+        totalApplications: 0,
+        totalInterviews: 0,
+        upcomingInterviews: 0,
+        recentApplications: [],
+      });
+
+      expect(response.body.stats.applicationsByStatus).toEqual({
+        WISHLIST: 0,
+        APPLIED: 0,
+        ASSESSMENT: 0,
+        INTERVIEW: 0,
+        OFFER: 0,
+        REJECTED: 0,
+        WITHDRAWN: 0,
+      });
+    });
+
+    it("should return the correct total applications and status counts", async () => {
+      await prisma.application.createMany({
+        data: [
+          {
+            company: "Google",
+            jobTitle: "Frontend Developer",
+            status: "APPLIED",
+            userId: dashboardUser.id,
+          },
+          {
+            company: "Microsoft",
+            jobTitle: "Backend Developer",
+            status: "APPLIED",
+            userId: dashboardUser.id,
+          },
+          {
+            company: "Amazon",
+            jobTitle: "Software Engineer",
+            status: "INTERVIEW",
+            userId: dashboardUser.id,
+          },
+        ],
+      });
+
+      const response = await request(app)
+        .get("/api/v1/dashboard")
+        .set("Authorization", `Bearer ${dashboardToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.stats.totalApplications).toBe(3);
+      expect(response.body.stats.applicationsByStatus.APPLIED).toBe(2);
+      expect(response.body.stats.applicationsByStatus.INTERVIEW).toBe(1);
+      expect(response.body.stats.applicationsByStatus.OFFER).toBe(0);
+    });
+
+    it("should return the correct total and upcoming interview counts", async () => {
+      const application = await prisma.application.findFirst({
+        where: {
+          userId: dashboardUser.id,
+        },
+      });
+
+      await prisma.interview.createMany({
+        data: [
+          {
+            applicationId: application.id,
+            stage: "Technical Interview",
+            scheduledAt: new Date(Date.now() + 86400000),
+          },
+          {
+            applicationId: application.id,
+            stage: "HR Interview",
+            scheduledAt: new Date(Date.now() + 172800000),
+          },
+          {
+            applicationId: application.id,
+            stage: "Past Interview",
+            scheduledAt: new Date(Date.now() - 86400000),
+          },
+        ],
+      });
+
+      const response = await request(app)
+        .get("/api/v1/dashboard")
+        .set("Authorization", `Bearer ${dashboardToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.stats.totalInterviews).toBe(3);
+      expect(response.body.stats.upcomingInterviews).toBe(2);
+    });
+
+    it("should return no more than five recent applications", async () => {
+      await prisma.application.createMany({
+        data: Array.from({ length: 6 }, (_, index) => ({
+          company: `Company ${index + 1}`,
+          jobTitle: `Developer ${index + 1}`,
+          userId: dashboardUser.id,
+        })),
+      });
+
+      const response = await request(app)
+        .get("/api/v1/dashboard")
+        .set("Authorization", `Bearer ${dashboardToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.stats.recentApplications).toHaveLength(5);
+    });
+
+    it("should only return statistics belonging to the authenticated user", async () => {
+      const anotherUser = await createTestUser();
+
+      await prisma.application.create({
+        data: {
+          company: "Another User Company",
+          jobTitle: "Frontend Developer",
+          userId: anotherUser.id,
+        },
+      });
+
+      const response = await request(app)
+        .get("/api/v1/dashboard")
+        .set("Authorization", `Bearer ${dashboardToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.stats.totalApplications).toBe(9);
+
+      await prisma.user.delete({
+        where: { id: anotherUser.id },
+      });
+    });
+  });
 });
