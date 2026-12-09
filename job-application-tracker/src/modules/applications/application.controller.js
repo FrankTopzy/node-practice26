@@ -16,19 +16,26 @@ export const createApplicationController = async (req, res, next) => {
   }
 }
 
-export const getUserApplicationsController  = async (req, res, next) => {
+export const getUserApplicationsController = async (req, res, next) => {
   try {
-    const applications  = await getUserApplications(req.user.id)
+    const { page = 1, limit = 10 } = req.query;
+
+    const result = await getUserApplications(
+      req.user.id,
+      page,
+      limit
+    );
 
     res.status(200).json({
       message: "Applications retrieved successfully.",
-      count: applications .length,
-      applications ,
+      count: result.applications.length,
+      applications: result.applications,
+      pagination: result.pagination,
     });
   } catch (error) {
-    next(error)
+    next(error);
   }
-}
+};
 
 export const getApplicationByIdController = async (req, res, next) => {
   try {
