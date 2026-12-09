@@ -27,18 +27,51 @@ export const createApplication = async (userId, applicationData) => {
   return application;
 }
 
-export const getUserApplications = async (userId) => {
-  const applications = await prisma.application.findMany({
-    where: { 
-      userId 
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  })
+export const getUserApplications = async (userId, page = 1, limit = 10) => {
+  // Normalize and constrain pagination parameters.
+  const currentPage = Math.max(1, Math.floor(Number(page) || 1));
 
-  return applications;
-}
+  const pageSize = Math.min(100, Math.max(1, Math.floor(Number(limit) || 10)));
+
+  // Calculate how many records to skip.
+  const skip = (currentPage - 1) * pageSize;
+
+  // Only retrieve this user's applications.
+  const where = {
+    userId,
+  };
+
+  // Retrieve records and total count.
+  const [applications, totalApplications] = await Promise.all([
+    prisma.application.findMany({
+      where,
+      orderBy: {
+        createdAt: "desc",
+      },
+      skip,
+      take: pageSize,
+    }),
+
+    prisma.application.count({
+      where,
+    }),
+  ]);
+
+  const totalPages = Math.ceil(totalApplications / pageSize);
+
+  return {
+    applications,
+    pagination: {
+      currentPage,
+      limit: pageSize,
+      totalApplications,
+      totalPages,
+      hasNextPage: currentPage < totalPages,
+      hasPreviousPage: currentPage > 1 && totalPages > 0,
+    },
+  };
+};
+
 
 export const getApplicationById = async (userId, applicationId) => {
   const application = await prisma.application.findFirst({
