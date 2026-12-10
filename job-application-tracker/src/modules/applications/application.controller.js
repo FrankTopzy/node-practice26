@@ -18,12 +18,14 @@ export const createApplicationController = async (req, res, next) => {
 
 export const getUserApplicationsController = async (req, res, next) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
+    const { page = 1, limit = 10, status, search } = req.query;
 
     const result = await getUserApplications(
       req.user.id,
       page,
-      limit
+      limit,
+      status,
+      search
     );
 
     res.status(200).json({

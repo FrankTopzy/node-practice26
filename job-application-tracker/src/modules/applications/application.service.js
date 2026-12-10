@@ -27,7 +27,7 @@ export const createApplication = async (userId, applicationData) => {
   return application;
 }
 
-export const getUserApplications = async (userId, page = 1, limit = 10) => {
+export const getUserApplications = async (userId, page = 1, limit = 10, status, search,) => {
   // Normalize and constrain pagination parameters.
   const currentPage = Math.max(1, Math.floor(Number(page) || 1));
 
@@ -39,6 +39,23 @@ export const getUserApplications = async (userId, page = 1, limit = 10) => {
   // Only retrieve this user's applications.
   const where = {
     userId,
+    ...(status && { status }),
+    ...(search && {
+      OR: [
+        {
+          company: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+        {
+          jobTitle: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
+      ],
+    }),
   };
 
   // Retrieve records and total count.
@@ -54,6 +71,7 @@ export const getUserApplications = async (userId, page = 1, limit = 10) => {
 
     prisma.application.count({
       where,
+      
     }),
   ]);
 
