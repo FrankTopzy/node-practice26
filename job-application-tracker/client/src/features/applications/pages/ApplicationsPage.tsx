@@ -1,40 +1,24 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import useApplications from "../hooks/useApplications";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
 import ApplicationForm from "../components/ApplicationForm";
-import { createApplication, getApplications, updateApplication, deleteApplication, } from "../application.service";
+import { createApplication, updateApplication, deleteApplication, } from "../application.service";
 import type { Application, CreateApplicationData, } from "../application.types";
 import { useNavigate } from "react-router-dom";
 
 
 function ApplicationsPage() {
-  const [applications, setApplications] = useState<Application[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [showForm, setShowForm] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [sortOrder, setSortOrder] = useState<string>("NEWEST");
   const navigate = useNavigate();
+  const { applications, isLoading, error: fetchError, fetchApplications, } = useApplications();
+  const [error, setError] = useState<string | null>(null);
 
-
-  const fetchApplications = async () => {
-    try {
-      setError(null);
-      const data = await getApplications();
-      setApplications(data.applications);
-    } catch {
-      setError("Failed to load applications. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchApplications();
-  }, []);
 
   const filteredApplications = applications
   .filter((application) => {
@@ -189,9 +173,9 @@ function ApplicationsPage() {
         )}
 
         {/* Error Message */}
-        {error && (
+        {(error || fetchError) && (
           <p className="mt-6 text-red-600">
-            {error}
+            {error || fetchError}
           </p>
         )}
 
@@ -347,6 +331,7 @@ function ApplicationsPage() {
                           handleDeleteApplication(application.id)
                         }
                         className="ml-4 font-medium text-red-600 hover:text-red-800"
+                        aria-label="Delete application"
                       >
                         Delete
                       </button>
