@@ -3,13 +3,13 @@ import { prisma } from "../../lib/prisma.js";
 import AppError from "../../utils/app-error.js";
 import { generateAccessToken, generateRefreshToken, hashRefreshToken, } from "../../utils/token.js";
 
+
 export const registerUser = async (userData) => {
-  // Registration business logic will go here.
+  const email = userData.email.trim().toLowerCase();
+
   const existingUser = await prisma.user.findUnique({
-    where: {
-      email: userData.email
-    }
-  })
+    where: { email },
+  });
 
   if (existingUser) {
     throw new AppError("Email already registered.", 409);
@@ -23,25 +23,26 @@ export const registerUser = async (userData) => {
     newUser = await prisma.user.create({
       data: {
         name: userData.name,
-        email: userData.email,
+        email,
         passwordHash: hashpwd,
       },
       select: {
         id: true,
         name: true,
-        email: true
-      }
+        email: true,
+      },
     });
   } catch (error) {
     if (error.code === "P2002") {
-      throw new AppError("Email already registered", 409);
+      throw new AppError("Email already registered.", 409);
     }
 
     throw error;
   }
 
-  return newUser
+  return newUser;
 };
+
 
 export const loginUser = async (credentials) => {
   const user = await prisma.user.findUnique({
