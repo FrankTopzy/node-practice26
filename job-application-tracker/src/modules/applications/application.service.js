@@ -3,14 +3,39 @@ import AppError from "../../utils/app-error.js";
 
 
 
+const pickApplicationFields = (data) => {
+  const {
+    company,
+    jobTitle,
+    jobDescription,
+    jobUrl,
+    location,
+    status,
+    appliedAt,
+    notes,
+  } = data;
+
+  return {
+    company,
+    jobTitle,
+    jobDescription,
+    jobUrl,
+    location,
+    status,
+    appliedAt,
+    notes,
+  };
+};
+
+
 export const createApplication = async (userId, applicationData) => {
   const application = await prisma.$transaction(async (tx) => {
-    const createdApplication  = await tx.application.create({
+    const createdApplication = await tx.application.create({
       data: {
-        ...applicationData, 
+        ...pickApplicationFields(applicationData),
         userId,
-      }
-    })
+      },
+    });
 
     await tx.applicationActivity.create({
       data: {
@@ -19,15 +44,15 @@ export const createApplication = async (userId, applicationData) => {
         source: "MANUAL",
         description: "Application created",
       },
-    })
+    });
 
     return createdApplication;
-  })
+  });
 
   return application;
-}
+};
 
-export const getUserApplications = async (userId, page = 1, limit = 10, status, search,) => {
+export const getUserApplications = async (userId, page = 1, limit = 10, status, search, sortBy, sortOrder) => {
   // Normalize and constrain pagination parameters.
   const currentPage = Math.max(1, Math.floor(Number(page) || 1));
 
@@ -36,21 +61,39 @@ export const getUserApplications = async (userId, page = 1, limit = 10, status, 
   // Calculate how many records to skip.
   const skip = (currentPage - 1) * pageSize;
 
+  const allowedStatuses = [
+    "WISHLIST",
+    "APPLIED",
+    "ASSESSMENT",
+    "INTERVIEW",
+    "OFFER",
+    "REJECTED",
+    "WITHDRAWN",
+  ];
+
+  if (status && !allowedStatuses.includes(status)) {
+    throw new AppError("Invalid application status filter.", 400);
+  }
+
+  const searchTerm = typeof search === "string"
+    ? search.trim()
+    : "";
+
   // Only retrieve this user's applications.
   const where = {
     userId,
     ...(status && { status }),
-    ...(search && {
+    ...(searchTerm  && {
       OR: [
         {
           company: {
-            contains: search,
+            contains: searchTerm,
             mode: "insensitive",
           },
         },
         {
           jobTitle: {
-            contains: search,
+            contains: searchTerm,
             mode: "insensitive",
           },
         },
@@ -58,13 +101,29 @@ export const getUserApplications = async (userId, page = 1, limit = 10, status, 
     }),
   };
 
+  const allowedSortFields = [
+    "createdAt",
+    "updatedAt",
+    "company",
+    "jobTitle",
+  ];
+
+  const safeSortBy = allowedSortFields.includes(sortBy)
+    ? sortBy
+    : "createdAt";
+
+  const safeSortOrder = ["asc", "desc"].includes(sortOrder)
+    ? sortOrder
+    : "desc";
+
   // Retrieve records and total count.
   const [applications, totalApplications] = await Promise.all([
     prisma.application.findMany({
       where,
-      orderBy: {
-        createdAt: "desc",
-      },
+      orderBy: [
+        { [safeSortBy]: safeSortOrder },
+        { id: "asc" },
+      ],
       skip,
       take: pageSize,
     }),
@@ -123,7 +182,7 @@ export const updateApplication = async (userId, applicationId, updateData) => {
       where: {
         id: existingApplication.id,
       },
-      data: updateData
+      data: pickApplicationFields(updateData)
     })
 
     // Only log an activity when the status actually changes.
