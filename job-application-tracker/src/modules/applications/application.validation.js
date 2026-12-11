@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+
+// 1. Reusable enum
 const applicationStatus = z.enum([
   "WISHLIST",
   "APPLIED",
@@ -8,18 +10,31 @@ const applicationStatus = z.enum([
   "OFFER",
   "REJECTED",
   "WITHDRAWN",
-])
+]);
 
-export const createApplicationSchema = z.object({
-  company: z.string().trim().min(2, {error: "Company name must be at least 2 characters."}).max(120),
+// 2. Reusable field definitions
+const applicationFields = {
+  company: z.string()
+    .trim()
+    .min(2, { error: "Company name must be at least 2 characters." })
+    .max(120),
 
-  jobTitle: z.string().trim().min(2, { error: "Job title must be at least 2 characters"}).max(120),
+  jobTitle: z.string()
+    .trim()
+    .min(2, { error: "Job title must be at least 2 characters." })
+    .max(120),
 
-  jobDescription: z.string().trim().max(10000).optional(),
+  jobDescription: z.string()
+    .trim()
+    .max(10000)
+    .optional(),
 
   jobUrl: z.url().optional(),
 
-  location: z.string().trim().max(120).optional(),
+  location: z.string()
+    .trim()
+    .max(120)
+    .optional(),
 
   status: applicationStatus.optional(),
 
@@ -28,12 +43,24 @@ export const createApplicationSchema = z.object({
     z.coerce.date().nullable().optional()
   ),
 
-  notes: z.string().trim().max(5000).optional(),
-})
+  notes: z.string()
+    .trim()
+    .max(5000)
+    .optional(),
+};
 
-export const updateApplicationSchema = createApplicationSchema.partial().refine(
-  (data) => Object.keys(data).length > 0,
-  {
-    error: "At least one field must be provided.",
-  }
-)
+// 3. Base application schema
+const applicationSchema = z.object(applicationFields);
+
+// 4. Create schema
+export const createApplicationSchema = applicationSchema;
+
+// 5. Update schema
+export const updateApplicationSchema = applicationSchema
+  .partial()
+  .refine(
+    (data) => Object.keys(data).length > 0,
+    {
+      error: "At least one field must be provided.",
+    }
+);
