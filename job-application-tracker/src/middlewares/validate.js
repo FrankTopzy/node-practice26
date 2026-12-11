@@ -1,4 +1,3 @@
-import { success } from "zod";
 
 export const validate = (schema) => {
   return (req, res, next) => {
