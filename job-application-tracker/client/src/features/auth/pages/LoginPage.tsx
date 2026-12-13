@@ -28,7 +28,7 @@ function LoginPage() {
 
       setAuth(data.user, data.accessToken);
 
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (error) {
         if (axios.isAxiosError(error)) {
           setErrorMessage(
@@ -103,6 +103,7 @@ function LoginPage() {
           <button
             type="submit"
             className="w-full rounded-lg bg-slate-900 py-3 font-semibold text-white transition hover:bg-slate-700 disabled:opacity-50"
+            disabled={isLoading}
           >
             {isLoading ? "Signing in..." : "Sign in"}
           </button>
