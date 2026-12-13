@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
@@ -15,20 +15,21 @@ function DashboardPage() {
   const [error, setError] = useState<string>("");
 
   // Fetch dashboard data
-  useEffect(() => {
-    const fetchDashboardStats = async () => {
-      try {
-        const data = await getDashboardStats();
-        setStats(data.stats);
-      } catch {
-        setError("Failed to load dashboard statistics.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchDashboardStats();
+  const fetchDashboardStats = useCallback(async () => {
+    try {
+      setError("");
+      const data = await getDashboardStats();
+      setStats(data.stats);
+    } catch {
+      setError("Failed to load dashboard statistics.");
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchDashboardStats();
+  }, [fetchDashboardStats]);
 
   const handleLogout = async () => {
     try {
