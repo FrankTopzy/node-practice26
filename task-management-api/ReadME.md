@@ -112,3 +112,16 @@ npx dotenv -e .env.test -- npx prisma migrate deploy //FOR MIGRATION
 
 //COVERAGE
 npm install -D @vitest/coverage-v8@5.1.2
+
+
+
+
+//cmds
+npm run test:run
+
+
+npm run test:coverage
+
+
+//frontend testing
+npm install -D vitest jsdom @vitest/coverage-v8 @testing-library/react @testing-library/jest-dom @testing-library/user-event
