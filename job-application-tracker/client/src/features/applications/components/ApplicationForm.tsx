@@ -1,5 +1,5 @@
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { CreateApplicationData, } from "../application.types";
 
 interface ApplicationFormProps {
@@ -21,6 +21,12 @@ function ApplicationForm({onSubmit, isSubmitting, initialData, submitLabel = "Sa
     appliedAt: initialData?.appliedAt ?? "",
     notes: initialData?.notes ?? "",
   });
+
+  const companyInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    companyInputRef.current?.focus();
+  }, [])
 
   const handleChange = ( event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
@@ -60,6 +66,7 @@ function ApplicationForm({onSubmit, isSubmitting, initialData, submitLabel = "Sa
           onChange={handleChange} required
           className="w-full rounded-lg border border-slate-300 px-4 py-2"
           placeholder="e.g. Google"
+          ref={companyInputRef}
         />
       </div>
 
