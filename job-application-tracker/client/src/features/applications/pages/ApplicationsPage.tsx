@@ -6,6 +6,7 @@ import ApplicationForm from "../components/ApplicationForm";
 import { createApplication, updateApplication, deleteApplication, } from "../application.service";
 import type { Application, CreateApplicationData, } from "../application.types";
 import { useNavigate } from "react-router-dom";
+import useDebounce from "../hooks/useDebounce";
 
 
 function ApplicationsPage() {
@@ -13,18 +14,19 @@ function ApplicationsPage() {
   const [showForm, setShowForm] = useState<boolean>(false);
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [sortOrder, setSortOrder] = useState<string>("NEWEST");
   const navigate = useNavigate();
-  const { applications, isLoading, error: fetchError, fetchApplications, } = useApplications();
+  const { applications, isLoading, error: fetchError, fetchApplications, setApplications, } = useApplications();
   const [error, setError] = useState<string | null>(null);
 
 
-  const filteredApplications = applications
+  const filteredApplications = applications 
   .filter((application) => {
     const matchesSearch =
-      application.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      application.jobTitle.toLowerCase().includes(searchTerm.toLowerCase());
+      application.company.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+      application.jobTitle.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
 
     const matchesStatus =
       statusFilter === "ALL" || application.status === statusFilter;
@@ -68,9 +70,20 @@ function ApplicationsPage() {
   const handleUpdateApplication = async ( applicationData: CreateApplicationData ) => {
     if (!selectedApplication) return;
 
+    const previousApplications = [...applications];
+
     try {
       setIsSubmitting(true);
       setError(null);
+
+      // Optimistically update the UI
+      setApplications((prev) =>
+        prev.map((application) =>
+          application.id === selectedApplication.id
+            ? { ...application, ...applicationData }
+            : application
+        )
+      );
 
       await updateApplication(
         selectedApplication.id,
@@ -82,6 +95,8 @@ function ApplicationsPage() {
 
       await fetchApplications();
     } catch {
+      setApplications(previousApplications);
+      
       setError("Failed to update application. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -187,7 +202,7 @@ function ApplicationsPage() {
         )}
 
         {/* Empty State */}
-        {!isLoading && applications.length === 0 && !error && (
+        {!isLoading && applications.length === 0 && !error && !fetchError && (
           <div className="mt-8 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
             <h2 className="text-xl font-semibold text-slate-900">
               No Applications Yet
@@ -213,6 +228,10 @@ function ApplicationsPage() {
         {/* Search and Filter */}
         {!isLoading && applications.length > 0 && (
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+            <label htmlFor="application-search" className="sr-only">
+              Search applications by company or job title
+            </label>
+
             <input
               type="text"
               placeholder="Search by company or job title..."
