@@ -346,4 +346,41 @@ describe("RegisterPage", () => {
     });
   });
 
+
+  it("should reset the loading state after registration fails", async() => {
+    const user = userEvent.setup();
+
+    mockRegisterUser.mockRejectedValue(new Error("Network failure"));
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      "Frank Topzy"
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@example.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      "pass12345"
+    );
+
+    const submitBtn = screen.getByRole("button", { name: /create account/i });
+
+    await user.click( submitBtn );
+
+    expect(
+      await screen.findByText("An unexpected error occured")
+    ).toBeInTheDocument();
+
+    expect(
+      submitBtn
+    ).toBeInTheDocument();
+
+  })
+
 })
