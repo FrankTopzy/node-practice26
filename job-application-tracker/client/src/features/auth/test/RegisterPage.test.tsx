@@ -1,5 +1,5 @@
 import RegisterPage from "../pages/RegisterPage";
-import { MemoryRouter, useNavigate } from "react-router-dom";
+import { data, MemoryRouter, useNavigate } from "react-router-dom";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -79,7 +79,7 @@ describe("RegisterPage", () => {
       screen.getByLabelText(/password/i),
       "pass12345"
     )
-  })
+  });
 
   it("should register successfully and navigate to the login page", async () => {
     const user = userEvent.setup();
@@ -124,7 +124,7 @@ describe("RegisterPage", () => {
 
       expect(mockNavigate).toHaveBeenCalledWith("/login",)
     });
-  })
+  });
 
 
   it("should display the backend error message when registration fails", async() => {
@@ -165,6 +165,44 @@ describe("RegisterPage", () => {
     ).toBeInTheDocument();
 
     expect(mockNavigate).not.toHaveBeenCalled();
-  })
+  });
+
+  it("should display a fallback axios error", async () => {
+    const user = userEvent.setup();
+
+    mockRegisterUser.mockRejectedValue({
+      isAxiosError: true,
+      response: {
+        data: {}
+      }
+    });
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      "Frank Topzy"
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@example.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      "pass12345"
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /create account/i })
+    );
+
+    expect(
+      await screen.findByText("Registration failed. Please check your details and try again.")
+    ).toBeInTheDocument();
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
 })
