@@ -374,13 +374,38 @@ describe("RegisterPage", () => {
     await user.click( submitBtn );
 
     expect(
-      await screen.findByText("An unexpected error occured")
+      await screen.findByText("An unexpected error occurred.")
     ).toBeInTheDocument();
 
     expect(
       submitBtn
     ).toBeInTheDocument();
-
   })
 
+  it("should reject whitespace-only inputTexts", async () => {
+    const user = userEvent.setup();
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      ""
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@example.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      " "
+    );
+
+    expect(
+      await screen.findByText(/Registration failed. Please check your details and try again./i)
+    ).toBeInTheDocument();
+  })
+
+  expect(mockRegisterUser).not.toHaveBeenCalled();
 })
