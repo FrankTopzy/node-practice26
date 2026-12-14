@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach  } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import LoginPage from "./LoginPage";
+import LoginPage from "../pages/LoginPage";
 
 
 const { mockLoginUser, mockSetAuth, mockNavigate } = vi.hoisted(() => ({//vi.hoisted is needed because Vitest hoists vi.mock
@@ -23,13 +23,13 @@ vi.mock("../AuthContext", () => ({
 }));
 
 vi.mock("react-router-dom", async (importOriginal) => {
-  const actual= await importOriginal<typeof import("react-router-dom")>();
+  const actual = await importOriginal<typeof import("react-router-dom")>();
 
   return {
-    ...actual, 
-    useNavigate: () => mockNavigate,
-  };
-});
+    ...actual,  // all the real exports //copy everything from the real module into this new object.
+    useNavigate: () => mockNavigate,    // except this one, which we replace
+  }
+})
 
 describe("LoginPage", () => {
   beforeEach(() => {
