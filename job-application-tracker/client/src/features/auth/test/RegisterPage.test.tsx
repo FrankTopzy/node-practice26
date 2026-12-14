@@ -205,4 +205,37 @@ describe("RegisterPage", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
+  it("should display a fallback message when an unexpected error occurs", async () => {
+    const user = userEvent.setup();
+
+    mockRegisterUser.mockRejectedValue(new Error("Unexpected failure"));
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      "Frank Topzy"
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@example.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      "pass12345"
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /create account/i })
+    );
+
+    expect(
+      await screen.findByText("An unexpected error occurred.")
+    ).toBeInTheDocument();
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
 })
