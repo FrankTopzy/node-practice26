@@ -58,4 +58,26 @@ describe("RegisterPage", () => {
     expect(screen.getByRole("button", { name: /create account/i})).toBeInTheDocument();
   });
 
+
+  it("should allow users to enter credentials", async () => {
+    const user = userEvent.setup();
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      "Frank Topzy"
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@exmaple.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      "pass12345"
+    )
+  })
+
 })
