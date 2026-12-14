@@ -3,6 +3,7 @@ import { MemoryRouter, useNavigate } from "react-router-dom";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { isAxiosError } from "axios";
 
 
 
@@ -123,6 +124,47 @@ describe("RegisterPage", () => {
 
       expect(mockNavigate).toHaveBeenCalledWith("/login",)
     });
+  })
+
+
+  it("should display the backend error message when registration fails", async() => {
+    const user = userEvent.setup();
+
+    mockRegisterUser.mockRejectedValue({
+      isAxiosError: true,
+      response: {
+        data: {
+          message: "Email already registered.",
+        },
+      },
+    });
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      "Frank Topzy"
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@example.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      "pass12345"
+    );
+
+    await user.click(
+      screen.getByRole("button", {name: /create account/i})
+    );
+
+    expect(
+      await screen.findByText("Email already registered.")
+    ).toBeInTheDocument();
+
+    expect(mockNavigate).not.toHaveBeenCalled();
   })
 
 })
