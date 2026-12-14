@@ -293,4 +293,57 @@ describe("RegisterPage", () => {
     });
   });
 
+  it("should disable the submit button while registration is processing", async () => {
+    const user = userEvent.setup();
+
+    let resolveRegister! : (value: {
+      user: { id: string; name: string; email: string };
+    }) => void;
+
+    const registerPromise = new Promise((resolve) => {
+      resolveRegister = resolve
+    })
+
+    mockRegisterUser.mockReturnValue(registerPromise);
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      "Frank Topzy"
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@example.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      "pass12345"
+    );
+
+    const submitBtn = screen.getByRole("button", { name: /create account/i });
+
+    await user.click( submitBtn );
+
+    expect(
+      screen.getByRole("button", { name: /Creating account.../i })
+    ).toBeDisabled();
+
+    resolveRegister({
+      user: {
+        id: "user-123",
+        name: "Frank",
+        email: "test@example.com"
+      },
+    });
+
+    await waitFor(() => {
+      expect(
+        submitBtn
+      ).toBeEnabled();
+    });
+  });
+
 })
