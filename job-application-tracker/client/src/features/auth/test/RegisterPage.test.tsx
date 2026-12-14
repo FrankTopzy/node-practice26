@@ -1,9 +1,8 @@
 import RegisterPage from "../pages/RegisterPage";
-import { data, MemoryRouter, useNavigate } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { isAxiosError } from "axios";
 
 
 
@@ -90,6 +89,7 @@ describe("RegisterPage", () => {
       email: "test@example.com"
     }
 
+    //wraps data in a promise that succeeds straight away. It's shorthand for mockReturnValue(Promise.resolve(data))
     mockRegisterUser.mockResolvedValue({
       user: mockUser,
     });
@@ -236,6 +236,61 @@ describe("RegisterPage", () => {
     ).toBeInTheDocument();
 
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+
+  it("should show a loading state while registration is processing", async () => {
+    const user = userEvent.setup();
+
+    let resolveRegister!: (value: {
+      user: {id: string; name: string; email: string;};
+    }) => void;
+
+    const registerPromise = new Promise((resolve) => {
+      resolveRegister = resolve;
+    });
+
+
+    mockRegisterUser.mockReturnValue(registerPromise);
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      "Frank Topzy"
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@example.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      "pass12345"
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /create account/i })
+    );
+
+    expect(
+      screen.getByRole("button", { name: /creating account.../i })
+    )
+
+    resolveRegister({
+      user: {
+        id: "user-123",
+        name: "Test User",
+        email: "test@example.com",
+      },
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: /^create account$/i })
+      ).toBeInTheDocument();
+    });
   });
 
 })
