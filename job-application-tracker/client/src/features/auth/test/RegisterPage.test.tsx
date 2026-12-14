@@ -80,4 +80,49 @@ describe("RegisterPage", () => {
     )
   })
 
+  it("should register successfully and navigate to the login page", async () => {
+    const user = userEvent.setup();
+
+    const mockUser = {
+      id: "user-123",
+      name: "Test user",
+      email: "test@example.com"
+    }
+
+    mockRegisterUser.mockResolvedValue({
+      user: mockUser,
+    });
+
+    renderRegisterPage();
+
+    await user.type(
+      screen.getByLabelText(/full name/i),
+      "Frank Topzy"
+    );
+
+    await user.type(
+      screen.getByLabelText(/email address/i),
+      "test@example.com"
+    );
+
+    await user.type(
+      screen.getByLabelText(/password/i),
+      "pass12345"
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /create account/i})
+    );
+
+    await waitFor(() => {
+      expect(mockRegisterUser).toHaveBeenCalledWith({
+        name: "Frank Topzy",
+        email: "test@example.com",
+        password: "pass12345"
+      });
+
+      expect(mockNavigate).toHaveBeenCalledWith("/login",)
+    });
+  })
+
 })
