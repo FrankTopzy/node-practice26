@@ -16,9 +16,16 @@ function RegisterPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    setErrorMessage(null);
+
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      setErrorMessage("Please fill in all fields.");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
-      setErrorMessage(null);
+      
 
       await registerUser({ name, email, password });
       
