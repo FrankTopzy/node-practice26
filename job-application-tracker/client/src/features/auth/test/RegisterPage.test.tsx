@@ -28,7 +28,7 @@ vi.mock("react-router-dom", async (importOriginal) => {
 
 describe("RegisterPage", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   afterEach(() => {
@@ -71,13 +71,22 @@ describe("RegisterPage", () => {
 
     await user.type(
       screen.getByLabelText(/email address/i),
-      "test@exmaple.com"
+      "test@example.com"
     );
 
     await user.type(
       screen.getByLabelText(/password/i),
       "pass12345"
     )
+
+    expect(screen.getByLabelText(/full name/i))
+    .toHaveValue("Frank Topzy");
+
+    expect(screen.getByLabelText(/email address/i))
+      .toHaveValue("test@example.com");
+
+    expect(screen.getByLabelText(/password/i))
+      .toHaveValue("pass12345");
   });
 
   it("should register successfully and navigate to the login page", async () => {
@@ -276,7 +285,7 @@ describe("RegisterPage", () => {
 
     expect(
       screen.getByRole("button", { name: /creating account.../i })
-    )
+    ).toBeInTheDocument();
 
     resolveRegister({
       user: {
@@ -380,16 +389,21 @@ describe("RegisterPage", () => {
     expect(
       submitBtn
     ).toBeInTheDocument();
+
+     await waitFor(() => {
+      expect(submitBtn).toHaveTextContent("Create account");
+      expect(submitBtn).toBeEnabled();
+    });
   })
 
-  it("should reject whitespace-only inputTexts", async () => {
+  it("should reject whitespace-only name and password", async () => {
     const user = userEvent.setup();
 
     renderRegisterPage();
 
     await user.type(
       screen.getByLabelText(/full name/i),
-      ""
+      " "
     );
 
     await user.type(
@@ -402,10 +416,14 @@ describe("RegisterPage", () => {
       " "
     );
 
-    expect(
-      await screen.findByText(/Registration failed. Please check your details and try again./i)
-    ).toBeInTheDocument();
-  })
+    await user.click(
+      screen.getByRole("button", { name: /create account/i})
+    );
 
-  expect(mockRegisterUser).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText("Please fill in all fields.")
+    ).toBeInTheDocument();
+
+    expect(mockRegisterUser).not.toHaveBeenCalled();
+  })
 })
