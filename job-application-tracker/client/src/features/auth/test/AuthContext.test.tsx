@@ -37,5 +37,23 @@ describe("AuthCOntext", () => {
     vi.clearAllMocks();
   });
 
+  it("should start with an empty authentication state", () => {
+    // Keep refreshSession pending so initialization does not finish.
+    mockRefreshSession.mockReturnValue(new Promise(() => {}));
+
+
+    render(
+      <AuthProvider>
+        <TestConsumer />
+      </AuthProvider>
+    )
+
+    expect(screen.getByText("User: No user")).toBeInTheDocument();
+    expect(screen.getByText("Access token: No token")).toBeInTheDocument();
+    expect(screen.getByText("Initializing: true")).toBeInTheDocument();
+
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+
+  });
 
 });
