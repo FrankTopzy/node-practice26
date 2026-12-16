@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, /*act, waitFor*/ } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../AuthContext";
-import { refreshSession, /*logoutUser*/ } from "../auth.service";
+import { refreshSession, } from "../auth.service";
 import userEvent from "@testing-library/user-event";
 //import { setAccessToken } from "../../../lib/axios";
 
@@ -38,7 +38,7 @@ vi.mock("../../../lib/axios", () => ({
 }));
 
 function TestConsumer() {
-  const { user, accessToken, isInitializing, setAuth, clearAuth } = useAuth();
+  const { user, accessToken, isInitializing, setAuth, clearAuth, logout } = useAuth();
 
   return (
     <>
@@ -67,6 +67,14 @@ function TestConsumer() {
         }
       >
         CLear authentication
+      </button>
+
+      <button
+        onClick={() =>
+          logout()
+        }
+      >
+        logout
       </button>
     </>
   )
@@ -188,6 +196,42 @@ describe("AuthCOntext", () => {
     await user.click(
       screen.getByRole("button", { name: /clear authentication/i })
     );
+
+    expect(screen.getByText("User: No user")).toBeInTheDocument();
+
+    expect(screen.getByText("Access token: No token")).toBeInTheDocument();
+
+    expect(mockSetAccessToken).toHaveBeenCalledWith(null);
+  });
+
+  it("should logout successfully and clear authentication state", async () => {
+    const user = userEvent.setup();
+
+    mockRefreshSession.mockRejectedValue( new Error("No active session"));
+
+    mockLogoutUser.mockResolvedValue(undefined);
+
+    render(
+      <AuthProvider>
+        <TestConsumer />
+      </AuthProvider>
+    )
+
+    expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /set authentication/i })
+    );
+
+    expect(await screen.findByText("User: Jane Doe")).toBeInTheDocument();
+
+    expect(await screen.findByText("Access token: new-access-token")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /logout/i })
+    );
+
+    expect(mockLogoutUser).toHaveBeenCalledTimes(1);
 
     expect(screen.getByText("User: No user")).toBeInTheDocument();
 
