@@ -38,7 +38,7 @@ vi.mock("../../../lib/axios", () => ({
 }));
 
 function TestConsumer() {
-  const { user, accessToken, isInitializing, setAuth } = useAuth();
+  const { user, accessToken, isInitializing, setAuth, clearAuth } = useAuth();
 
   return (
     <>
@@ -59,6 +59,14 @@ function TestConsumer() {
         }
       >
         Set authentication
+      </button>
+
+      <button
+        onClick={() =>
+          clearAuth()
+        }
+      >
+        CLear authentication
       </button>
     </>
   )
@@ -130,7 +138,7 @@ describe("AuthCOntext", () => {
 
     expect(mockSetAccessToken).toHaveBeenCalledWith(null);
     expect(mockRefreshSession).toHaveBeenCalledTimes(1);
-  })
+  });
 
   it("should update authentication state when setAuth is called", async () => {
     const user = userEvent.setup();
@@ -154,6 +162,38 @@ describe("AuthCOntext", () => {
     expect(await screen.findByText("Access token: new-access-token")).toBeInTheDocument();
 
     expect(mockSetAccessToken).toHaveBeenCalledWith("new-access-token");
-  })
+  });
+
+  it("should clear authentication state when clearAuth is called", async () => {
+    const user = userEvent.setup();
+
+    mockRefreshSession.mockRejectedValue(new Error("No active session"));
+
+    render(
+      <AuthProvider>
+        <TestConsumer />
+      </AuthProvider>
+    )
+
+    expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /set authentication/i })
+    );
+
+    expect(await screen.findByText("User: Jane Doe")).toBeInTheDocument();
+
+    expect(await screen.findByText("Access token: new-access-token")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /clear authentication/i })
+    );
+
+    expect(screen.getByText("User: No user")).toBeInTheDocument();
+
+    expect(screen.getByText("Access token: No token")).toBeInTheDocument();
+
+    expect(mockSetAccessToken).toHaveBeenCalledWith(null);
+  });
 
 });
