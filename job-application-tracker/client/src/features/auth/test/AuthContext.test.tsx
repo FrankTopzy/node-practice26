@@ -70,9 +70,7 @@ function TestConsumer() {
       </button>
 
       <button
-        onClick={() =>
-          logout()
-        }
+        onClick={() => void logout().catch(() => {})}
       >
         logout
       </button>
@@ -109,7 +107,7 @@ describe("AuthCOntext", () => {
       id: "user-1",
       name: "john Doe",
       email: "john@example.com"
-    }
+    };
 
     const mockToken = "test-access-token";
 
@@ -138,7 +136,7 @@ describe("AuthCOntext", () => {
       <AuthProvider>
         <TestConsumer />
       </AuthProvider>
-    )
+    );
 
     expect(screen.getByText("User: No user")).toBeInTheDocument();
     expect(screen.getByText("Access token: No token")).toBeInTheDocument();
@@ -157,7 +155,7 @@ describe("AuthCOntext", () => {
       <AuthProvider>
         <TestConsumer />
       </AuthProvider>
-    )
+    );
 
     expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
 
@@ -181,7 +179,7 @@ describe("AuthCOntext", () => {
       <AuthProvider>
         <TestConsumer />
       </AuthProvider>
-    )
+    );
 
     expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
 
@@ -215,7 +213,42 @@ describe("AuthCOntext", () => {
       <AuthProvider>
         <TestConsumer />
       </AuthProvider>
-    )
+    );
+
+    expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /set authentication/i })
+    );
+
+    expect(await screen.findByText("User: Jane Doe")).toBeInTheDocument();
+
+    expect(await screen.findByText("Access token: new-access-token")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /logout/i })
+    );
+
+    expect(mockLogoutUser).toHaveBeenCalledTimes(1);
+
+    expect(screen.getByText("User: No user")).toBeInTheDocument();
+
+    expect(screen.getByText("Access token: No token")).toBeInTheDocument();
+
+    expect(mockSetAccessToken).toHaveBeenCalledWith(null);
+  });
+
+  it("should clear authentication state even when logout fails", async () => {
+    const user = userEvent.setup();
+
+    mockRefreshSession.mockRejectedValue(new Error("No active session"));
+    mockLogoutUser.mockRejectedValue(new Error("Logout failed"));
+
+    render(
+      <AuthProvider>
+        <TestConsumer />
+      </AuthProvider>
+    );
 
     expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
 
