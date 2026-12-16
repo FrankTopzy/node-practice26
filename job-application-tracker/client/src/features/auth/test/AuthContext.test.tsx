@@ -1,8 +1,24 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, act, waitFor } from "@testing-library/react";
+import { render, screen, /*act, waitFor*/ } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../AuthContext";
-import { refreshSession, logoutUser } from "../auth.service";
-import { setAccessToken } from "../../../lib/axios";
+import { refreshSession, /*logoutUser*/ } from "../auth.service";
+//import { setAccessToken } from "../../../lib/axios";
+
+
+/* const mocks = vi.hoisted(() => ({
+  refreshSession: vi.fn(),
+  logoutUser: vi.fn(),
+  setAccessToken: vi.fn(),
+}));
+
+vi.mock("./auth.service", () => ({
+  refreshSession: mocks.refreshSession,
+  logoutUser: mocks.logoutUser,
+}));
+
+vi.mock("../../lib/axios", () => ({
+  setAccessToken: mocks.setAccessToken,
+})); */
 
 
 const { mockRefreshSession, mockLogoutUser, mockSetAccessToken } = vi.hoisted(() => ({
@@ -83,5 +99,21 @@ describe("AuthCOntext", () => {
     expect(mockSetAccessToken).toHaveBeenCalledWith(mockToken);
   });
 
+  it("should clear authentication state when refreshSession fails", async () => {
+    mockRefreshSession.mockRejectedValue(new Error("Unexpected failure"));
+
+    render(
+      <AuthProvider>
+        <TestConsumer />
+      </AuthProvider>
+    )
+
+    expect(screen.getByText("User: No user")).toBeInTheDocument();
+    expect(screen.getByText("Access token: No token")).toBeInTheDocument();
+    expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
+
+    expect(mockSetAccessToken).toHaveBeenCalledWith(null);
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1);
+  })
 
 });
