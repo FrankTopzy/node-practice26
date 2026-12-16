@@ -5,8 +5,6 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 
-
-
 const { mockRegisterUser, mockNavigate } = vi.hoisted(() => ({
   mockRegisterUser: vi.fn(),
   mockNavigate: vi.fn(),
