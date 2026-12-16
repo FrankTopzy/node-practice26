@@ -273,4 +273,12 @@ describe("AuthCOntext", () => {
     expect(mockSetAccessToken).toHaveBeenCalledWith(null);
   });
 
+  it("should throw an error when useAuth is used outside AuthProvider", () => {
+    <TestConsumer />
+
+    expect(() => render(<TestConsumer />)).toThrow(
+      "useAuth must be used within an AuthProvider"
+    );
+  });
+
 });
