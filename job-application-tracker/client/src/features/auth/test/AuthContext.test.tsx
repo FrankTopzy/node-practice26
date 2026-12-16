@@ -3,6 +3,7 @@ import { render, screen, /*act, waitFor*/ } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../AuthContext";
 import { refreshSession, } from "../auth.service";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 //import { setAccessToken } from "../../../lib/axios";
 
 
@@ -279,6 +280,22 @@ describe("AuthCOntext", () => {
     expect(() => render(<TestConsumer />)).toThrow(
       "useAuth must be used within an AuthProvider"
     );
+  });
+
+  it("should initialize the session only once in StrictMode", async () => {
+    mockRefreshSession.mockRejectedValue(new Error("No active session"));
+
+    render(
+      <StrictMode>
+        <AuthProvider>
+          <TestConsumer />
+        </AuthProvider>
+      </StrictMode>
+    );
+
+    expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
+
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1);
   });
 
 });
