@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, /*act, waitFor*/ } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../AuthContext";
 import { refreshSession, /*logoutUser*/ } from "../auth.service";
+import userEvent from "@testing-library/user-event";
 //import { setAccessToken } from "../../../lib/axios";
 
 
@@ -37,13 +38,28 @@ vi.mock("../../../lib/axios", () => ({
 }));
 
 function TestConsumer() {
-  const { user, accessToken, isInitializing } = useAuth();
+  const { user, accessToken, isInitializing, setAuth } = useAuth();
 
   return (
     <>
       <p>User: {user?.name ?? "No user"}</p>
       <p>Access token: { accessToken ?? "No token" }</p>
       <p>Initializing: { String(isInitializing) }</p>
+
+      <button
+        onClick={() =>
+          setAuth(
+            {
+              id: "user-2",
+              name: "Jane Doe",
+              email: "jane@example.com",
+            },
+            "new-access-token"
+          )
+        }
+      >
+        Set authentication
+      </button>
     </>
   )
 }
@@ -114,6 +130,30 @@ describe("AuthCOntext", () => {
 
     expect(mockSetAccessToken).toHaveBeenCalledWith(null);
     expect(mockRefreshSession).toHaveBeenCalledTimes(1);
+  })
+
+  it("should update authentication state when setAuth is called", async () => {
+    const user = userEvent.setup();
+
+    mockRefreshSession.mockRejectedValue( new Error("No active session"));
+
+    render(
+      <AuthProvider>
+        <TestConsumer />
+      </AuthProvider>
+    )
+
+    expect(await screen.findByText("Initializing: false")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /set authentication/i})
+    );
+
+    expect(await screen.findByText("User: Jane Doe")).toBeInTheDocument();
+
+    expect(await screen.findByText("Access token: new-access-token")).toBeInTheDocument();
+
+    expect(mockSetAccessToken).toHaveBeenCalledWith("new-access-token");
   })
 
 });
