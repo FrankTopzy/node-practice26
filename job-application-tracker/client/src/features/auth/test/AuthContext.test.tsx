@@ -46,7 +46,7 @@ describe("AuthCOntext", () => {
       <AuthProvider>
         <TestConsumer />
       </AuthProvider>
-    )
+    );
 
     expect(screen.getByText("User: No user")).toBeInTheDocument();
     expect(screen.getByText("Access token: No token")).toBeInTheDocument();
@@ -55,5 +55,33 @@ describe("AuthCOntext", () => {
     expect(refreshSession).toHaveBeenCalledTimes(1);
 
   });
+
+  it("should restore the user's session when refreshSession succeeds.", async () => {
+    const mockUser = {
+      id: "user-1",
+      name: "john Doe",
+      email: "john@example.com"
+    }
+
+    const mockToken = "test-access-token";
+
+    mockRefreshSession.mockResolvedValue({
+      user: mockUser,
+      accessToken: mockToken,
+    });
+
+    render(
+      <AuthProvider>
+        <TestConsumer/>
+      </AuthProvider>
+    );
+
+    expect(await screen.findByText("User: john Doe")).toBeInTheDocument();
+    expect(screen.getByText(`Access token: ${mockToken}`)).toBeInTheDocument();
+    expect(screen.getByText("Initializing: false")).toBeInTheDocument();
+
+    expect(mockSetAccessToken).toHaveBeenCalledWith(mockToken);
+  });
+
 
 });
