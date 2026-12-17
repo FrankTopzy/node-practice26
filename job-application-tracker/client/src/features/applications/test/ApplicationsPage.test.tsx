@@ -1,0 +1,130 @@
+
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import ApplicationsPage from "../pages/ApplicationsPage";
+import useApplications from "../hooks/useApplications";
+import type { Application } from "../application.types";
+import { createApplication, updateApplication, deleteApplication, } from "../application.service";
+import { useNavigate } from "react-router-dom";
+
+const mocks = vi.hoisted(() => ({
+  fetchApplications: vi.fn(),
+  setApplications: vi.fn(),
+  navigate: vi.fn(),
+}));
+
+vi.mock("../hooks/useApplications", () => ({
+  default: vi.fn(),
+}));
+
+vi.mock("../application.service", () => ({
+  createApplication: vi.fn(),
+  updateApplication: vi.fn(),
+  deleteApplication: vi.fn(),
+}));
+
+vi.mock("react-router-dom", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router-dom")>();
+
+  return {
+    ...actual,
+    useNavigate: () => mocks.navigate,
+  };
+});
+
+vi.mock("../../../components/layout/DashboardLayout", () => ({
+  default: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+}));
+
+vi.mock("../components/ApplicationForm", () => ({
+  default: ({
+    onSubmit,
+    submitLabel,
+  }: {
+    onSubmit: (data: any) => void;
+    submitLabel: string;
+  }) => (
+    <button
+      onClick={() =>
+        onSubmit({
+          company: "Microsoft",
+          jobTitle: "Frontend Developer",
+          status: "APPLIED",
+        })
+      }
+    >
+      {submitLabel}
+    </button>
+  ),
+}));
+
+const mockApplications: Application[] = [
+  {
+    id: "app-1",
+    userId: "user-1",
+    company: "Google",
+    jobTitle: "Frontend Developer",
+    status: "APPLIED",
+    location: "Lagos",
+    appliedAt: "2026-12-01T00:00:00.000Z",
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+    jobUrl: null,
+    jobDescription: null,
+    notes: null,
+  },
+  {
+    id: "app-2",
+    userId: "user-1",
+    company: "Microsoft",
+    jobTitle: "Backend Developer",
+    status: "INTERVIEW",
+    location: "Abuja",
+    appliedAt: null,
+    createdAt: "2026-12-05T00:00:00.000Z",
+    updatedAt: "2026-12-05T00:00:00.000Z",
+    jobUrl: null,
+    jobDescription: null,
+    notes: null,
+  },
+];
+
+describe("ApplicationsPage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    vi.mocked(useApplications).mockReturnValue({
+      applications: mockApplications,
+      isLoading: false,
+      error: null,
+      fetchApplications: mocks.fetchApplications,
+      setApplications: mocks.setApplications,
+    } as ReturnType<typeof useApplications>);
+
+    mocks.fetchApplications.mockResolvedValue(undefined);
+    vi.mocked(createApplication).mockResolvedValue(mockApplications[0]!);
+
+    vi.mocked(updateApplication).mockResolvedValue(mockApplications[0]!);
+
+    vi.mocked(deleteApplication).mockResolvedValue(undefined);
+  });
+
+
+  it("should render the applications list", () => {
+    render(<ApplicationsPage />);
+
+    expect(
+      screen.getByRole("heading", { name: "Applications" })
+    ).toBeInTheDocument();
+
+    expect(screen.getByText("Google")).toBeInTheDocument();
+    expect(screen.getByText("Microsoft")).toBeInTheDocument();
+
+    expect(screen.getByText("Frontend Developer")).toBeInTheDocument();
+    expect(screen.getByText("Backend Developer")).toBeInTheDocument();
+  });
+
+});
