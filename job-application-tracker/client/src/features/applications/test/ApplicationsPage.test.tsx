@@ -159,4 +159,22 @@ describe("ApplicationsPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("should display an error when fetching applications fails", () => {
+    vi.mocked(useApplications).mockReturnValue({
+      applications: [],
+      isLoading: false,
+      error: "Failed to fetch applications",
+      fetchApplications: mocks.fetchApplications,
+      setApplications: mocks.setApplications,
+    } as ReturnType<typeof useApplications>);
+
+    render(<ApplicationsPage />);
+
+    expect(
+      screen.getByText("Failed to fetch applications")
+    ).toBeInTheDocument();
+
+    expect(screen.queryByText("No Applications Yet")).not.toBeInTheDocument();
+  });
+
 });
