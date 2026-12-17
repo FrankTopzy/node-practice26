@@ -141,6 +141,22 @@ describe("ApplicationsPage", () => {
     expect(screen.getByText("Loading applications...")).toBeInTheDocument();
   });
 
-  
+  it("should display an empty state when there are no applications", () => {
+    vi.mocked(useApplications).mockReturnValue({
+      applications: [],
+      isLoading: false,
+      error: null,
+      fetchApplications: mocks.fetchApplications,
+      setApplications: mocks.setApplications,
+    } as ReturnType<typeof useApplications>);
+
+    render(<ApplicationsPage />);
+
+    expect(screen.getByText("No Applications Yet")).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", { name: "Add Your First Application" })
+    ).toBeInTheDocument();
+  });
 
 });
