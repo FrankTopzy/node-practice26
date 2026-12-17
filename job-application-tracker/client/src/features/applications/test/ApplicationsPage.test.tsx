@@ -127,4 +127,20 @@ describe("ApplicationsPage", () => {
     expect(screen.getByText("Backend Developer")).toBeInTheDocument();
   });
 
+  it("should display a loading message while applications are loading", () => {
+    vi.mocked(useApplications).mockReturnValue({
+      applications: [],
+      isLoading: true,
+      error: null,
+      fetchApplications: mocks.fetchApplications,
+      setApplications: mocks.setApplications,
+    } as ReturnType<typeof useApplications>);
+
+    render(<ApplicationsPage />);
+
+    expect(screen.getByText("Loading applications...")).toBeInTheDocument();
+  });
+
+  
+
 });
