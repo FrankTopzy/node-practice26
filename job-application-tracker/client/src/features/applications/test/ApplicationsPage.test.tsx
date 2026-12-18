@@ -40,13 +40,7 @@ vi.mock("../../../components/layout/DashboardLayout", () => ({
 }));
 
 vi.mock("../components/ApplicationForm", () => ({
-  default: ({
-    onSubmit,
-    submitLabel,
-  }: {
-    onSubmit: (data: any) => void;
-    submitLabel: string;
-  }) => (
+  default: ({ onSubmit, submitLabel,}: { onSubmit: (data: any) => void; submitLabel: string; }) => (
     <button
       onClick={() =>
         onSubmit({
@@ -105,6 +99,8 @@ describe("ApplicationsPage", () => {
     } as ReturnType<typeof useApplications>);
 
     mocks.fetchApplications.mockResolvedValue(undefined);
+    
+    
     vi.mocked(createApplication).mockResolvedValue(mockApplications[0]!);
 
     vi.mocked(updateApplication).mockResolvedValue(mockApplications[0]!);
