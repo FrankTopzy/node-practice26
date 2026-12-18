@@ -1,12 +1,12 @@
 
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, /*waitFor*/ } from "@testing-library/react";
+//import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ApplicationsPage from "../pages/ApplicationsPage";
 import useApplications from "../hooks/useApplications";
 import type { Application } from "../application.types";
 import { createApplication, updateApplication, deleteApplication, } from "../application.service";
-import { useNavigate } from "react-router-dom";
+//import { useNavigate } from "react-router-dom";
 
 const mocks = vi.hoisted(() => ({
   fetchApplications: vi.fn(),
@@ -100,7 +100,7 @@ describe("ApplicationsPage", () => {
 
     mocks.fetchApplications.mockResolvedValue(undefined);
     
-    
+
     vi.mocked(createApplication).mockResolvedValue(mockApplications[0]!);
 
     vi.mocked(updateApplication).mockResolvedValue(mockApplications[0]!);
