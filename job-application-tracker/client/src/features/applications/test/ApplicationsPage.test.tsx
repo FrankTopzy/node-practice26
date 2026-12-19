@@ -1,6 +1,6 @@
 
-import { render, screen, /*waitFor*/ } from "@testing-library/react";
-//import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ApplicationsPage from "../pages/ApplicationsPage";
 import useApplications from "../hooks/useApplications";
@@ -171,6 +171,23 @@ describe("ApplicationsPage", () => {
     ).toBeInTheDocument();
 
     expect(screen.queryByText("No Applications Yet")).not.toBeInTheDocument();
+  });
+
+  it("should filter applications by company name", async () => {
+    const user = userEvent.setup();
+
+    render(<ApplicationsPage />);
+
+    const searchInput = screen.getByPlaceholderText(
+      "Search by company or job title..."
+    );
+
+    await user.type(searchInput, "Google");
+
+    await waitFor(() => {
+      expect(screen.getByText("Google")).toBeInTheDocument();
+      expect(screen.queryByText("Microsoft")).not.toBeInTheDocument();
+    });
   });
 
 });
