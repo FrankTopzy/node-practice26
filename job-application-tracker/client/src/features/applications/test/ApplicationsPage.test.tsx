@@ -190,4 +190,17 @@ describe("ApplicationsPage", () => {
     });
   });
 
+  it("should filter applications by status", async () => {
+    const user = userEvent.setup();
+
+    render(<ApplicationsPage />);
+
+    const statusSelect = screen.getByDisplayValue("ALL");
+
+    await user.selectOptions(statusSelect, "INTERVIEW");
+
+    expect(screen.getByText("Microsoft")).toBeInTheDocument();
+    expect(screen.queryByText("Google")).not.toBeInTheDocument();
+  });
+
 });
