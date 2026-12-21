@@ -209,4 +209,35 @@ describe("ApplicationForm", () => {
     });
   });
 
+
+it("should convert empty optional fields to undefined", async () => {
+  const user = userEvent.setup();
+
+  render(
+    <ApplicationForm
+      onSubmit={mockOnSubmit}
+      isSubmitting={false}
+    />
+  );
+
+  await user.type(screen.getByLabelText("Company"), "Google");
+  await user.type(screen.getByLabelText("Job Title"), "Frontend Developer");
+
+  await user.click(screen.getByRole("button", { name: "Save Application" }));
+
+  await waitFor(() => {
+    expect(mockOnSubmit).toHaveBeenCalledWith({
+      company: "Google",
+      jobTitle: "Frontend Developer",
+      jobUrl: undefined,
+      jobDescription: undefined,
+      location: undefined,
+      status: "WISHLIST",
+      appliedAt: null,
+      notes: undefined,
+    });
+  });
+});
+
+
 });
