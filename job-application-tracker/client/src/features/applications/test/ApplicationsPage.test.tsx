@@ -55,6 +55,10 @@ vi.mock("../components/ApplicationForm", () => ({
     <div>
       <p>{initialData?.company ?? "New application"}</p>
 
+      <p data-testid="initial-applied-date">
+        {initialData?.appliedAt ?? "EMPTY_DATE"}
+      </p>
+
       <button
         disabled={isSubmitting}
         onClick={() =>
@@ -594,6 +598,30 @@ describe("ApplicationsPage", () => {
     expect(mocks.navigate).toHaveBeenCalledWith(
       `/applications/${mockApplications[1].id}`
     );
+  });
+
+  it("should use an empty applied date when the application has no applied date", async () => {
+    const user = userEvent.setup();
+
+    const applicationWithoutDate = {
+      ...mockApplications[1]!,
+      appliedAt: null,
+    };
+
+    vi.mocked(useApplications).mockReturnValue({
+      applications: [applicationWithoutDate],
+      isLoading: false,
+      error: null,
+      fetchApplications: mocks.fetchApplications,
+      setApplications: mocks.setApplications,
+    } as ReturnType<typeof useApplications>);
+
+    render(<ApplicationsPage />);
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+
+    expect(screen.getByTestId("initial-applied-date"))
+      .toHaveTextContent("EMPTY_DATE");
   });
 
 });
