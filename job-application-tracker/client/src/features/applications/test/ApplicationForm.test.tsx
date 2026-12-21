@@ -12,22 +12,54 @@ describe("ApplicationForm", () => {
 
 
 
-it("should render all application form fields", () => {
-  render(
-    <ApplicationForm
-      onSubmit={mockOnSubmit}
-      isSubmitting={false}
-    />
-  );
+  it("should render all application form fields", () => {
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+      />
+    );
 
-  expect(screen.getByLabelText("Company")).toBeInTheDocument();
-  expect(screen.getByLabelText("Job Title")).toBeInTheDocument();
-  expect(screen.getByLabelText("Job URL")).toBeInTheDocument();
-  expect(screen.getByLabelText("Location")).toBeInTheDocument();
-  expect(screen.getByLabelText("Status")).toBeInTheDocument();
-  expect(screen.getByLabelText("Applied Date")).toBeInTheDocument();
-  expect(screen.getByLabelText("Job Description")).toBeInTheDocument();
-  expect(screen.getByLabelText("Notes")).toBeInTheDocument();
-});
+    expect(screen.getByLabelText("Company")).toBeInTheDocument();
+    expect(screen.getByLabelText("Job Title")).toBeInTheDocument();
+    expect(screen.getByLabelText("Job URL")).toBeInTheDocument();
+    expect(screen.getByLabelText("Location")).toBeInTheDocument();
+    expect(screen.getByLabelText("Status")).toBeInTheDocument();
+    expect(screen.getByLabelText("Applied Date")).toBeInTheDocument();
+    expect(screen.getByLabelText("Job Description")).toBeInTheDocument();
+    expect(screen.getByLabelText("Notes")).toBeInTheDocument();
+  });
+
+
+  it("should populate fields with initial application data", () => {
+    const initialData: CreateApplicationData = {
+      company: "Google",
+      jobTitle: "Frontend Developer",
+      jobUrl: "https://google.com/careers",
+      jobDescription: "Build frontend applications",
+      location: "Lagos",
+      status: "INTERVIEW",
+      appliedAt: "2026-12-01",
+      notes: "Technical interview pending",
+    };
+
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+        initialData={initialData}
+      />
+    );
+
+    expect(screen.getByLabelText("Company")).toHaveValue("Google");
+    expect(screen.getByLabelText("Job Title")).toHaveValue("Frontend Developer");
+    expect(screen.getByLabelText("Job URL")).toHaveValue("https://google.com/careers");
+    expect(screen.getByLabelText("Job Description")).toHaveValue("Build frontend applications");
+    expect(screen.getByLabelText("Location")).toHaveValue("Lagos");
+    expect(screen.getByLabelText("Status")).toHaveValue("INTERVIEW");
+    expect(screen.getByLabelText("Applied Date")).toHaveValue("2026-12-01");
+    expect(screen.getByLabelText("Notes")).toHaveValue("Technical interview pending");
+  });
+
 
 });
