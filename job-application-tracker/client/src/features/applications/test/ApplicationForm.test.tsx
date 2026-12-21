@@ -1,6 +1,6 @@
 
 import { render, screen } from "@testing-library/react";
-//import userEvent from "@testing-library/user-event";
+import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import ApplicationForm from "../components/ApplicationForm";
 import type { CreateApplicationData } from "../application.types";
@@ -107,5 +107,28 @@ describe("ApplicationForm", () => {
   });
 
 
+
+  it("should update form fields when the user enters values", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+      />
+    );
+
+    await user.type(screen.getByLabelText("Company"), "Amazon");
+    await user.type(screen.getByLabelText("Job Title"), "Backend Developer");
+    await user.selectOptions(screen.getByLabelText("Status"), "INTERVIEW");
+    await user.type(screen.getByLabelText("Location"), "Lagos");
+    await user.type(screen.getByLabelText("Notes"), "Follow up next week");
+
+    expect(screen.getByLabelText("Company")).toHaveValue("Amazon");
+    expect(screen.getByLabelText("Job Title")).toHaveValue("Backend Developer");
+    expect(screen.getByLabelText("Status")).toHaveValue("INTERVIEW");
+    expect(screen.getByLabelText("Location")).toHaveValue("Lagos");
+    expect(screen.getByLabelText("Notes")).toHaveValue("Follow up next week");
+  });
 
 });
