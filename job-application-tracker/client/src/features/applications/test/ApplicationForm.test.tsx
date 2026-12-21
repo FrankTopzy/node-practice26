@@ -1,5 +1,5 @@
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import ApplicationForm from "../components/ApplicationForm";
@@ -9,7 +9,6 @@ describe("ApplicationForm", () => {
   const mockOnSubmit = vi.fn<(
     data: CreateApplicationData
   ) => Promise<void>>().mockResolvedValue(undefined);
-
 
 
   it("should render all application form fields", () => {
@@ -181,5 +180,33 @@ describe("ApplicationForm", () => {
     expect(submitButton).toBeDisabled();
   });
 
+
+
+  it("should trim whitespace from form values before submission", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+      />
+    );
+
+    await user.type(screen.getByLabelText("Company"), "  Google  ");
+    await user.type(screen.getByLabelText("Job Title"), "  Frontend Developer  ");
+
+    await user.click(
+      screen.getByRole("button", { name: "Save Application" })
+    );
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          company: "Google",
+          jobTitle: "Frontend Developer",
+        })
+      );
+    });
+  });
 
 });
