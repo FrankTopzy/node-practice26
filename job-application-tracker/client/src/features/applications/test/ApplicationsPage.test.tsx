@@ -44,15 +44,18 @@ vi.mock("../components/ApplicationForm", () => ({
     onSubmit,
     submitLabel,
     initialData,
+    isSubmitting,
   }: {
     onSubmit: (data: any) => void;
     submitLabel: string;
     initialData?: any;
+    isSubmitting?: boolean;
   }) => (
     <div>
       <p>{initialData?.company ?? "New application"}</p>
 
       <button
+        disabled={isSubmitting}
         onClick={() =>
           onSubmit(
             initialData
@@ -518,6 +521,60 @@ describe("ApplicationsPage", () => {
     });
 
     resolveUpdate(mockApplications[1]!);
+  });
+
+  it("should disable the update button while submitting", async () => {
+    const user = userEvent.setup();
+
+    let resolveUpdate!: (value: any) => void;
+
+    vi.mocked(updateApplication).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveUpdate = resolve;
+        })
+    );
+
+    render(<ApplicationsPage />);
+
+    const editButtons = screen.getAllByRole("button", {
+      name: "Edit",
+    });
+
+    await user.click(editButtons[0]!);
+
+    const updateButton = screen.getByRole("button", {
+      name: "Update Application",
+    });
+
+    await user.click(updateButton);
+
+    expect(updateButton).toBeDisabled();
+
+    resolveUpdate(mockApplications[1]!);
+
+    await waitFor(() => {
+      expect(updateApplication).toHaveBeenCalled();
+    });
+  });
+
+
+  it("should display the application form when Add Application is clicked", async () => {
+    const user = userEvent.setup();
+
+    render(<ApplicationsPage />);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Add Application",
+      })
+    );
+
+    expect(
+      screen.getByRole("button", {
+        name: "Create Application",
+      })
+    ).toBeInTheDocument();
   });
 
 });
