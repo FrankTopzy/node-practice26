@@ -112,9 +112,7 @@ describe("ApplicationsPage", () => {
   it("should render the applications list", () => {
     render(<ApplicationsPage />);
 
-    expect(
-      screen.getByRole("heading", { name: "Applications" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Applications" })).toBeInTheDocument();
 
     expect(screen.getByText("Google")).toBeInTheDocument();
     expect(screen.getByText("Microsoft")).toBeInTheDocument();
@@ -122,6 +120,7 @@ describe("ApplicationsPage", () => {
     expect(screen.getByText("Frontend Developer")).toBeInTheDocument();
     expect(screen.getByText("Backend Developer")).toBeInTheDocument();
   });
+
 
   it("should display a loading message while applications are loading", () => {
     vi.mocked(useApplications).mockReturnValue({
@@ -136,6 +135,7 @@ describe("ApplicationsPage", () => {
 
     expect(screen.getByText("Loading applications...")).toBeInTheDocument();
   });
+
 
   it("should display an empty state when there are no applications", () => {
     vi.mocked(useApplications).mockReturnValue({
@@ -155,6 +155,7 @@ describe("ApplicationsPage", () => {
     ).toBeInTheDocument();
   });
 
+
   it("should display an error when fetching applications fails", () => {
     vi.mocked(useApplications).mockReturnValue({
       applications: [],
@@ -173,6 +174,7 @@ describe("ApplicationsPage", () => {
     expect(screen.queryByText("No Applications Yet")).not.toBeInTheDocument();
   });
 
+
   it("should filter applications by company name", async () => {
     const user = userEvent.setup();
 
@@ -190,12 +192,13 @@ describe("ApplicationsPage", () => {
     });
   });
 
+
   it("should filter applications by status", async () => {
     const user = userEvent.setup();
 
     render(<ApplicationsPage />);
 
-    const statusSelect = screen.getByDisplayValue("ALL");
+    const [statusSelect] = screen.getAllByRole("combobox");
 
     await user.selectOptions(statusSelect, "INTERVIEW");
 
