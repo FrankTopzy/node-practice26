@@ -477,6 +477,47 @@ describe("ApplicationsPage", () => {
     expect(rollback![0]).toEqual(mockApplications);
   });
 
-  
+  it("should optimistically update an application before the API responds", async () => {
+    const user = userEvent.setup();
+
+    let resolveUpdate!: (value: any) => void;
+
+    vi.mocked(updateApplication).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveUpdate = resolve;
+        })
+    );
+
+    render(<ApplicationsPage />);
+
+    const editButtons = screen.getAllByRole("button", {
+      name: "Edit",
+    });
+
+    await user.click(editButtons[0]!);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Update Application",
+      })
+    );
+
+    const optimisticUpdate = mocks.setApplications.mock.calls[0]![0];
+
+    expect(typeof optimisticUpdate).toBe("function");
+
+    const updatedApplications = (
+      optimisticUpdate as (apps: typeof mockApplications) => typeof mockApplications
+    )(mockApplications);
+
+    expect(updatedApplications[1]).toMatchObject({
+      company: "Amazon",
+      jobTitle: "Fullstack Developer",
+      status: "INTERVIEW",
+    });
+
+    resolveUpdate(mockApplications[1]!);
+  });
 
 });
