@@ -444,4 +444,39 @@ describe("ApplicationsPage", () => {
     expect(deleteApplication).toHaveBeenCalledWith("app-2");
   });
 
+
+  it("should restore previous applications when an update fails", async () => {
+    const user = userEvent.setup();
+
+    vi.mocked(updateApplication).mockRejectedValueOnce(
+      new Error("Update failed")
+    );
+
+    render(<ApplicationsPage />);
+
+    const editButtons = screen.getAllByRole("button", {
+      name: "Edit",
+    });
+
+    await user.click(editButtons[0]!);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Update Application",
+      })
+    );
+
+    await waitFor(() => {
+      expect(mocks.setApplications).toHaveBeenCalledTimes(2);
+    });
+
+    const [optimisticUpdate, rollback] =  mocks.setApplications.mock.calls;
+
+    expect(typeof optimisticUpdate![0]).toBe("function");
+
+    expect(rollback![0]).toEqual(mockApplications);
+  });
+
+  
+
 });
