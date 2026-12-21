@@ -341,4 +341,41 @@ describe("ApplicationsPage", () => {
     });
   });
 
+  it("should display an error when application update fails", async () => {
+    const user = userEvent.setup();
+
+    vi.mocked(updateApplication).mockRejectedValueOnce(
+      new Error("Update failed")
+    );
+
+    render(<ApplicationsPage />);
+
+    const editButtons = screen.getAllByRole("button", {
+      name: "Edit",
+    });
+
+    await user.click(editButtons[0]!);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Update Application",
+      })
+    );
+
+    expect(
+      await screen.findByText(
+        "Failed to update application. Please try again."
+      )
+    ).toBeInTheDocument();
+
+    expect(updateApplication).toHaveBeenCalledWith(
+      "app-2",
+      {
+        company: "Amazon",
+        jobTitle: "Fullstack Developer",
+        status: "INTERVIEW",
+      }
+    );
+  });
+
 });
