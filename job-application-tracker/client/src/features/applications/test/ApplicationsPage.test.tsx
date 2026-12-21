@@ -238,4 +238,29 @@ describe("ApplicationsPage", () => {
     expect(rows[2]).toHaveTextContent("Microsoft");
   });
 
+
+  it("should create an application and refresh the list", async () => {
+    const user = userEvent.setup();
+
+    render(<ApplicationsPage />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Add Application" })
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Create Application" })
+    );
+
+    await waitFor(() => {
+      expect(createApplication).toHaveBeenCalledWith({
+        company: "Microsoft",
+        jobTitle: "Frontend Developer",
+        status: "APPLIED",
+      });
+
+      expect(mocks.fetchApplications).toHaveBeenCalled();
+    });
+  });
+
 });
