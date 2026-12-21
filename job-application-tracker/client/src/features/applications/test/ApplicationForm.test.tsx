@@ -266,5 +266,28 @@ describe("ApplicationForm", () => {
   });
 
 
+  it("should submit null when applied date is empty", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+      />
+    );
+
+    await user.type(screen.getByLabelText("Company"), "Google");
+    await user.type(screen.getByLabelText("Job Title"), "Frontend Developer");
+
+    await user.click(screen.getByRole("button", { name: "Save Application" }));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          appliedAt: null,
+        })
+      );
+    });
+  });
 
 });
