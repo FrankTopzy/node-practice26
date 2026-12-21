@@ -165,4 +165,21 @@ describe("ApplicationForm", () => {
     ).toBeInTheDocument();
   });
 
+
+  it("should disable the submit button and display Saving while submitting", () => {
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={true}
+      />
+    );
+
+    const submitButton = screen.getByRole("button", {
+      name: "Saving...",
+    });
+
+    expect(submitButton).toBeDisabled();
+  });
+
+
 });
