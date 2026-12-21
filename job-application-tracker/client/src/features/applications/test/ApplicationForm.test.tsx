@@ -62,4 +62,37 @@ describe("ApplicationForm", () => {
   });
 
 
+
+  it("should populate fields with initial application data", () => {
+    const initialData: CreateApplicationData = {
+      company: "Google",
+      jobTitle: "Frontend Developer",
+      jobUrl: "https://google.com/careers",
+      jobDescription: "Build frontend applications",
+      location: "Lagos",
+      status: "INTERVIEW",
+      appliedAt: "2026-12-01",
+      notes: "Technical interview pending",
+    };
+
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+        initialData={initialData}
+      />
+    );
+
+    expect(screen.getByLabelText("Company")).toHaveValue("Google");
+    expect(screen.getByLabelText("Job Title")).toHaveValue("Frontend Developer");
+    expect(screen.getByLabelText("Job URL")).toHaveValue("https://google.com/careers");
+    expect(screen.getByLabelText("Job Description")).toHaveValue("Build frontend applications");
+    expect(screen.getByLabelText("Location")).toHaveValue("Lagos");
+    expect(screen.getByLabelText("Status")).toHaveValue("INTERVIEW");
+    expect(screen.getByLabelText("Applied Date")).toHaveValue("2026-12-01");
+    expect(screen.getByLabelText("Notes")).toHaveValue("Technical interview pending");
+  });
+
+
+
 });
