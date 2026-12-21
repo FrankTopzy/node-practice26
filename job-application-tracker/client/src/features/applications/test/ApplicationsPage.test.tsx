@@ -222,4 +222,20 @@ describe("ApplicationsPage", () => {
     expect(rows[2]).toHaveTextContent("Microsoft");
   });
 
+
+  it("should sort applications alphabetically by company", async () => {
+    const user = userEvent.setup();
+
+    render(<ApplicationsPage />);
+
+    const [, sortSelect] = screen.getAllByRole("combobox");
+
+    await user.selectOptions(sortSelect, "COMPANY");
+
+    const rows = screen.getAllByRole("row");
+
+    expect(rows[1]).toHaveTextContent("Google");
+    expect(rows[2]).toHaveTextContent("Microsoft");
+  });
+
 });
