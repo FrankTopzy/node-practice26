@@ -150,4 +150,19 @@ describe("ApplicationForm", () => {
   });
 
 
+
+  it("should display the custom submit label", () => {
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+        submitLabel="Create Application"
+      />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Create Application" })
+    ).toBeInTheDocument();
+  });
+
 });
