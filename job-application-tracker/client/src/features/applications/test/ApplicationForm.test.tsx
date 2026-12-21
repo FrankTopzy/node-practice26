@@ -210,34 +210,61 @@ describe("ApplicationForm", () => {
   });
 
 
-it("should convert empty optional fields to undefined", async () => {
-  const user = userEvent.setup();
+  it("should convert empty optional fields to undefined", async () => {
+    const user = userEvent.setup();
 
-  render(
-    <ApplicationForm
-      onSubmit={mockOnSubmit}
-      isSubmitting={false}
-    />
-  );
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+      />
+    );
 
-  await user.type(screen.getByLabelText("Company"), "Google");
-  await user.type(screen.getByLabelText("Job Title"), "Frontend Developer");
+    await user.type(screen.getByLabelText("Company"), "Google");
+    await user.type(screen.getByLabelText("Job Title"), "Frontend Developer");
 
-  await user.click(screen.getByRole("button", { name: "Save Application" }));
+    await user.click(screen.getByRole("button", { name: "Save Application" }));
 
-  await waitFor(() => {
-    expect(mockOnSubmit).toHaveBeenCalledWith({
-      company: "Google",
-      jobTitle: "Frontend Developer",
-      jobUrl: undefined,
-      jobDescription: undefined,
-      location: undefined,
-      status: "WISHLIST",
-      appliedAt: null,
-      notes: undefined,
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith({
+        company: "Google",
+        jobTitle: "Frontend Developer",
+        jobUrl: undefined,
+        jobDescription: undefined,
+        location: undefined,
+        status: "WISHLIST",
+        appliedAt: null,
+        notes: undefined,
+      });
     });
   });
-});
+
+
+  it("should convert applied date to ISO format before submission", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+      />
+    );
+
+    await user.type(screen.getByLabelText("Company"), "Google");
+    await user.type(screen.getByLabelText("Job Title"), "Frontend Developer");
+    await user.type(screen.getByLabelText("Applied Date"), "2026-12-01");
+
+    await user.click(screen.getByRole("button", { name: "Save Application" }));
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          appliedAt: "2026-12-01T00:00:00.000Z",
+        })
+      );
+    });
+  });
+
 
 
 });

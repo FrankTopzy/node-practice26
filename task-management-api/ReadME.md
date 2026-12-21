@@ -125,3 +125,6 @@ npm run test:coverage
 
 //frontend testing
 npm install -D vitest jsdom @vitest/coverage-v8 @testing-library/react @testing-library/jest-dom @testing-library/user-event
+
+
+tree src /F
