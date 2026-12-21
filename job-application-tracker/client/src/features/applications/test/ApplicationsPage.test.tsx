@@ -620,8 +620,7 @@ describe("ApplicationsPage", () => {
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
 
-    expect(screen.getByTestId("initial-applied-date"))
-      .toHaveTextContent("EMPTY_DATE");
+    expect(screen.getByTestId("initial-applied-date")).toBeEmptyDOMElement();
   });
 
 });
