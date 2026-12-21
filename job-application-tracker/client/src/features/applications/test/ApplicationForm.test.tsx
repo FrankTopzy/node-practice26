@@ -131,4 +131,23 @@ describe("ApplicationForm", () => {
     expect(screen.getByLabelText("Notes")).toHaveValue("Follow up next week");
   });
 
+
+  it("should require company and job title before submission", () => {
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+      />
+    );
+
+    expect(screen.getByLabelText("Company")).toBeRequired();
+    expect(screen.getByLabelText("Job Title")).toBeRequired();
+
+    expect(screen.getByLabelText("Job URL")).not.toBeRequired();
+    expect(screen.getByLabelText("Location")).not.toBeRequired();
+
+    expect(mockOnSubmit).not.toHaveBeenCalled();
+  });
+
+
 });
