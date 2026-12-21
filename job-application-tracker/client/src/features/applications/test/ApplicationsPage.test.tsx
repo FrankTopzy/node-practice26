@@ -40,18 +40,38 @@ vi.mock("../../../components/layout/DashboardLayout", () => ({
 }));
 
 vi.mock("../components/ApplicationForm", () => ({
-  default: ({ onSubmit, submitLabel,}: { onSubmit: (data: any) => void; submitLabel: string; }) => (
-    <button
-      onClick={() =>
-        onSubmit({
-          company: "Microsoft",
-          jobTitle: "Frontend Developer",
-          status: "APPLIED",
-        })
-      }
-    >
-      {submitLabel}
-    </button>
+  default: ({
+    onSubmit,
+    submitLabel,
+    initialData,
+  }: {
+    onSubmit: (data: any) => void;
+    submitLabel: string;
+    initialData?: any;
+  }) => (
+    <div>
+      <p>{initialData?.company ?? "New application"}</p>
+
+      <button
+        onClick={() =>
+          onSubmit(
+            initialData
+              ? {
+                  company: "Amazon",
+                  jobTitle: "Fullstack Developer",
+                  status: "INTERVIEW",
+                }
+              : {
+                  company: "Microsoft",
+                  jobTitle: "Frontend Developer",
+                  status: "APPLIED",
+                }
+          )
+        }
+      >
+        {submitLabel}
+      </button>
+    </div>
   ),
 }));
 
@@ -286,6 +306,39 @@ describe("ApplicationsPage", () => {
         "Failed to create application. Please try again."
       )
     ).toBeInTheDocument();
+  });
+
+  it("should update an application successfully", async () => {
+    const user = userEvent.setup();
+
+    render(<ApplicationsPage />);
+
+    const editButtons = screen.getAllByRole("button", {
+      name: "Edit",
+    });
+
+    await user.click(editButtons[0]!);
+
+    expect(screen.getByText("Edit Application")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Update Application",
+      })
+    );
+
+    await waitFor(() => {
+      expect(updateApplication).toHaveBeenCalledWith(
+        "app-2",
+        {
+          company: "Amazon",
+          jobTitle: "Fullstack Developer",
+          status: "INTERVIEW",
+        }
+      );
+
+      expect(mocks.fetchApplications).toHaveBeenCalled();
+    });
   });
 
 });
