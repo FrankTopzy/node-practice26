@@ -1,11 +1,12 @@
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ApplicationsPage from "../pages/ApplicationsPage";
 import useApplications from "../hooks/useApplications";
 import type { Application } from "../application.types";
 import { createApplication, updateApplication, deleteApplication, } from "../application.service";
+
 //import { useNavigate } from "react-router-dom";
 
 const mocks = vi.hoisted(() => ({
@@ -520,7 +521,9 @@ describe("ApplicationsPage", () => {
       status: "INTERVIEW",
     });
 
-    resolveUpdate(mockApplications[1]!);
+    await act(async () => {
+      resolveUpdate(mockApplications[1]!);
+    });
   });
 
   it("should disable the update button while submitting", async () => {
