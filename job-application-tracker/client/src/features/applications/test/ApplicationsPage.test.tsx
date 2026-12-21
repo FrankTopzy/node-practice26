@@ -377,7 +377,7 @@ describe("ApplicationsPage", () => {
       }
     );
   });
-  
+
 
   it("should delete an application successfully", async () => {
     const user = userEvent.setup();
@@ -396,6 +396,26 @@ describe("ApplicationsPage", () => {
       expect(deleteApplication).toHaveBeenCalledWith("app-2");
       expect(mocks.fetchApplications).toHaveBeenCalled();
     });
+  });
+
+  it("should not delete an application when confirmation is cancelled", async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+
+    render(<ApplicationsPage />);
+
+    const deleteButtons = screen.getAllByRole("button", {
+      name: "Delete application",
+    });
+
+    await user.click(deleteButtons[0]!);
+
+    expect(window.confirm).toHaveBeenCalledWith(
+      "Are you sure you want to delete this application?"
+    );
+
+    expect(deleteApplication).not.toHaveBeenCalled();
   });
 
 });
