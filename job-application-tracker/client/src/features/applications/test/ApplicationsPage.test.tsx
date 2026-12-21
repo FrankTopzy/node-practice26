@@ -418,4 +418,30 @@ describe("ApplicationsPage", () => {
     expect(deleteApplication).not.toHaveBeenCalled();
   });
 
+  it("should display an error when application deletion fails", async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+
+    vi.mocked(deleteApplication).mockRejectedValueOnce(
+      new Error("Delete failed")
+    );
+
+    render(<ApplicationsPage />);
+
+    const deleteButtons = screen.getAllByRole("button", {
+      name: "Delete application",
+    });
+
+    await user.click(deleteButtons[0]!);
+
+    expect(
+      await screen.findByText(
+        "Failed to delete application. Please try again."
+      )
+    ).toBeInTheDocument();
+
+    expect(deleteApplication).toHaveBeenCalledWith("app-2");
+  });
+
 });
