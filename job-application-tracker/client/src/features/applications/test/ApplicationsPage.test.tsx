@@ -581,19 +581,19 @@ describe("ApplicationsPage", () => {
   });
 
   it("should navigate to the application details page when View is clicked", async () => {
-  const user = userEvent.setup();
+    const user = userEvent.setup();
 
-  render(<ApplicationsPage />);
+    render(<ApplicationsPage />);
 
-  const viewButtons = screen.getAllByRole("button", {
-    name: "View",
+    const viewButtons = screen.getAllByRole("button", {
+      name: "View",
+    });
+
+    await user.click(viewButtons[0]!);
+
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      `/applications/${mockApplications[1].id}`
+    );
   });
-
-  await user.click(viewButtons[0]!);
-
-  expect(mocks.navigate).toHaveBeenCalledWith(
-    `/applications/${mockApplications[1].id}`
-  );
-});
 
 });
