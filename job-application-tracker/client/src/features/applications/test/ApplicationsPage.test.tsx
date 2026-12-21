@@ -377,5 +377,25 @@ describe("ApplicationsPage", () => {
       }
     );
   });
+  
+
+  it("should delete an application successfully", async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+
+    render(<ApplicationsPage />);
+
+    const deleteButtons = screen.getAllByRole("button", {
+      name: "Delete application",
+    });
+
+    await user.click(deleteButtons[0]!);
+
+    await waitFor(() => {
+      expect(deleteApplication).toHaveBeenCalledWith("app-2");
+      expect(mocks.fetchApplications).toHaveBeenCalled();
+    });
+  });
 
 });
