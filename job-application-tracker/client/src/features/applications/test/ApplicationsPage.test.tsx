@@ -206,4 +206,20 @@ describe("ApplicationsPage", () => {
     expect(screen.queryByText("Google")).not.toBeInTheDocument();
   });
 
+
+  it("should sort applications by oldest first", async () => {
+    const user = userEvent.setup();
+
+    render(<ApplicationsPage />);
+
+    const [, sortSelect] = screen.getAllByRole("combobox");
+
+    await user.selectOptions(sortSelect, "OLDEST");
+
+    const rows = screen.getAllByRole("row");
+
+    expect(rows[1]).toHaveTextContent("Google");
+    expect(rows[2]).toHaveTextContent("Microsoft");
+  });
+
 });
