@@ -95,4 +95,17 @@ describe("ApplicationForm", () => {
 
 
 
+  it("should automatically focus the company input on mount", () => {
+    render(
+      <ApplicationForm
+        onSubmit={mockOnSubmit}
+        isSubmitting={false}
+      />
+    );
+
+    expect(screen.getByLabelText("Company")).toHaveFocus();
+  });
+
+
+
 });
