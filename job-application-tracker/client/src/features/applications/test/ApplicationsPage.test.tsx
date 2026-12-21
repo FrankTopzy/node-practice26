@@ -263,4 +263,29 @@ describe("ApplicationsPage", () => {
     });
   });
 
+
+  it("should display an error when application creation fails", async () => {
+    const user = userEvent.setup();
+
+    vi.mocked(createApplication).mockRejectedValue(
+      new Error("Failed to create application")
+    );
+
+    render(<ApplicationsPage />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Add Application" })
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Create Application" })
+    );
+
+    expect(
+      await screen.findByText(
+        "Failed to create application. Please try again."
+      )
+    ).toBeInTheDocument();
+  });
+
 });
