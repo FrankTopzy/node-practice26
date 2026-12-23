@@ -59,8 +59,25 @@ export const createApplicationSchema = applicationSchema;
 export const updateApplicationSchema = applicationSchema
   .partial()
   .refine(
-    (data) => Object.keys(data).length > 0,
+    (data) => Object.values(data).some(
+      (value) => value !== undefined
+    ),
     {
       error: "At least one field must be provided.",
     }
-);
+  );
+
+
+/*export const applicationSummarySchema = applicationSchema.pick({
+  company: true,
+  jobTitle: true,
+  status: true,
+});
+
+export const applicationWithoutNotesSchema = applicationSchema.omit({
+  notes: true
+});
+
+export const applicationWithSourceSchema = applicationSchema.extend({
+  source: z.string().trim().max(5000).optional(),
+});*/
