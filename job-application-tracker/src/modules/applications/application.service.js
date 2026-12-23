@@ -1,8 +1,6 @@
 import { prisma } from "../../lib/prisma.js";
 import AppError from "../../utils/app-error.js";
 
-
-
 const pickApplicationFields = (data) => {
   const {
     company,
