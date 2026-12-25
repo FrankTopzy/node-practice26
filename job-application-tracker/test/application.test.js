@@ -5,6 +5,7 @@ import app from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { generateAccessToken } from "../src/utils/token.js";
 import { createTestUser } from "./helpers/create-test-user.js";
+import { updateApplicationSchema } from "../src/modules/applications/application.validation.js";
 
 let testUser;
 
@@ -562,5 +563,160 @@ describe("Application API", () => {
         where: { id: anotherUser.id },
       });
     });
+  });
+});
+
+/*describe("Application schema composition", () => {
+  it("should validate an application summary", () => {
+    expect(
+      applicationSummarySchema.safeParse({
+        company: "Google",
+        jobTitle: "Frontend Developer",
+        status: "APPLIED",
+      }).success
+    ).toBe(true);
+  });
+
+  it("should reject an invalid application summary", () => {
+    expect(
+      applicationSummarySchema.safeParse({
+        company: "G",
+        jobTitle: "Frontend Developer",
+        status: "APPLIED",
+      }).success
+    ).toBe(false);
+  });
+
+  it("should omit notes from the schema", () => {
+    const result = applicationWithoutNotesSchema.safeParse({
+      company: "Google",
+      jobTitle: "Frontend Developer",
+      status: "APPLIED",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("should accept the optional source field", () => {
+    expect(
+      applicationWithSourceSchema.safeParse({
+        company: "Google",
+        jobTitle: "Frontend Developer",
+        source: "LinkedIn",
+      }).success
+    ).toBe(true);
+  });
+
+  it("should reject an empty update", () => {
+    expect(updateApplicationSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("should accept null appliedAt", () => {
+    expect(
+      updateApplicationSchema.safeParse({
+        appliedAt: null,
+      }).success
+    ).toBe(true);
+  });
+});
+
+
+describe("updateApplicationSchema", () => {
+  it("should accept null for location", () => {
+    expect(
+      updateApplicationSchema.safeParse({ location: null }).success
+    ).toBe(true);
+  });
+
+  it("should accept null for notes", () => {
+    expect(
+      updateApplicationSchema.safeParse({ notes: null }).success
+    ).toBe(true);
+  });
+
+  it("should accept null for jobDescription", () => {
+    expect(
+      updateApplicationSchema.safeParse({ jobDescription: null }).success
+    ).toBe(true);
+  });
+
+  it("should accept null for jobUrl", () => {
+    expect(
+      updateApplicationSchema.safeParse({ jobUrl: null }).success
+    ).toBe(true);
+  });
+
+  it("should accept an update with optional fields omitted", () => {
+    expect(
+      updateApplicationSchema.safeParse({ company: "Google" }).success
+    ).toBe(true);
+  });
+
+  it("should reject null for company", () => {
+    expect(
+      updateApplicationSchema.safeParse({ company: null }).success
+    ).toBe(false);
+  });
+});*/
+
+describe("updateApplicationSchema", () => {
+  it("should reject an empty update", () => {
+    expect(updateApplicationSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("should accept null appliedAt", () => {
+    expect(
+      updateApplicationSchema.safeParse({
+        appliedAt: null,
+      }).success
+    ).toBe(true);
+  });
+
+  it("should accept null for location", () => {
+    expect(
+      updateApplicationSchema.safeParse({
+        location: null,
+      }).success
+    ).toBe(true);
+  });
+
+  it("should accept null for notes", () => {
+    expect(
+      updateApplicationSchema.safeParse({
+        notes: null,
+      }).success
+    ).toBe(true);
+  });
+
+  it("should accept null for jobDescription", () => {
+    expect(
+      updateApplicationSchema.safeParse({
+        jobDescription: null,
+      }).success
+    ).toBe(true);
+  });
+
+  it("should accept null for jobUrl", () => {
+    expect(
+      updateApplicationSchema.safeParse({
+        jobUrl: null,
+      }).success
+    ).toBe(true);
+  });
+
+  it("should accept an update with optional fields omitted", () => {
+    expect(
+      updateApplicationSchema.safeParse({
+        company: "Google",
+      }).success
+    ).toBe(true);
+  });
+
+  it("should reject null for company", () => {
+    expect(
+      updateApplicationSchema.safeParse({
+        company: null,
+      }).success
+    ).toBe(false);
   });
 });
