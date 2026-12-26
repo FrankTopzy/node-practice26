@@ -31,10 +31,10 @@ export interface ApplicationsResponse {
 export interface CreateApplicationData {
   company: string;
   jobTitle: string;
-  jobUrl?: string;
-  jobDescription?: string;
-  location?: string;
+  jobUrl?: string | null;
+  jobDescription?: string | null;
+  location?: string | null;
   status?: ApplicationStatus;
   appliedAt?: string | null;
-  notes?: string;
+  notes?: string | null;
 }
