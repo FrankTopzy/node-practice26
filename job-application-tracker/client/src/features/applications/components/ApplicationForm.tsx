@@ -1,6 +1,21 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { CreateApplicationData, } from "../application.types";
+import type {
+  CreateApplicationData,
+  ApplicationStatus,
+} from "../application.types";
+
+
+interface ApplicationFormState {
+  company: string;
+  jobTitle: string;
+  jobUrl: string;
+  jobDescription: string;
+  location: string;
+  status: ApplicationStatus;
+  appliedAt: string;
+  notes: string;
+}
 
 interface ApplicationFormProps {
   onSubmit: (data: CreateApplicationData) => Promise<void>;
@@ -11,7 +26,7 @@ interface ApplicationFormProps {
 
 function ApplicationForm({onSubmit, isSubmitting, initialData, submitLabel = "Save Application", }: ApplicationFormProps) {
 
-  const [formData, setFormData] = useState<CreateApplicationData>({
+  const [formData, setFormData] = useState<ApplicationFormState>({
     company: initialData?.company ?? "",
     jobTitle: initialData?.jobTitle ?? "",
     jobUrl: initialData?.jobUrl ?? "",
@@ -43,14 +58,14 @@ function ApplicationForm({onSubmit, isSubmitting, initialData, submitLabel = "Sa
     const data: CreateApplicationData = {
       company: formData.company.trim(),
       jobTitle: formData.jobTitle.trim(),
-      jobUrl: formData.jobUrl?.trim() || undefined,
-      jobDescription: formData.jobDescription?.trim() || undefined,
-      location: formData.location?.trim() || undefined,
+      jobUrl: formData.jobUrl?.trim() || null,
+      jobDescription: formData.jobDescription?.trim() || null,
+      location: formData.location?.trim() || null,
       status: formData.status,
       appliedAt: formData.appliedAt
         ? new Date(`${formData.appliedAt}T00:00:00.000Z`).toISOString()
         : null,
-      notes: formData.notes?.trim() || undefined,
+      notes: formData.notes?.trim() || null,
     };
 
     await onSubmit(data);
